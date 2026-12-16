@@ -1,0 +1,132 @@
+name: Build Rakkan
+
+# Builds the Rakkan desktop app (`rakkan-app`; Rakkan.app on macOS) and the `rakkan`,
+# `rakkan-registry` and `wmproto` command-line tools for macOS (Apple Silicon and Intel), Windows
+# and Linux. Runs when dist/VERSION changes on main, and can be started by hand from the Actions
+# tab (tick "publish" to release it). The tests run once, on Linux; each build uploads its zip
+# straight to the release, so no build files are stored between jobs.
+on:
+  push:
+    branches: [main]
+    paths: ["dist/VERSION"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a release (otherwise only test and build, e.g. to check the macOS and Windows builds)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Test
+        run: cargo test --release --manifest-path prototype/Cargo.toml --features registry
+
+  # a draft release for the builds to upload into; published once every build is in
+  draft:
+    needs: test
+    runs-on: ubuntu-22.04
+    outputs:
+      v: ${{ steps.version.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        id: version
+        run: echo "v=$(tr -d '[:space:]' < dist/VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Create the draft release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.version.outputs.v }}
+          # a draft left by a failed run is reused; a published release is never replaced
+          if draft=$(gh release view "v$v" --json isDraft -q .isDraft 2>/dev/null); then
+            [ "$draft" = "true" ] && exit 0
+            echo "v$v is already released: bump dist/VERSION"; exit 1
+          fi
+          gh release create "v$v" --draft --target "${{ github.sha }}" --title "Rakkan $v" --notes "Rakkan builds: the desktop app (Rakkan.app on a Mac, rakkan-app elsewhere) and the
+          command-line tools. Download the zip for your computer and see QUICKSTART.md inside.
+          Unsigned: macOS and Windows will warn the first time (QUICKSTART.md explains how to allow it)."
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin, name: macos-apple-silicon, ext: "" }
+          - { os: macos-15, target: x86_64-apple-darwin, name: macos-intel, ext: "" }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x64, ext: ".exe" }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, name: linux-x64, ext: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add ${{ matrix.target }}
+      - name: Build
+        # the registry service (#8) ships too, so photographers can try the ledger locally
+        run: cargo build --release --manifest-path prototype/Cargo.toml --target ${{ matrix.target }} --features registry
+      - name: Package
+        shell: bash
+        run: |
+          set -e
+          dir=rakkan-${{ matrix.name }}
+          bin=prototype/target/${{ matrix.target }}/release
+          version=$(tr -d '[:space:]' < dist/VERSION)
+          mkdir -p "$dir"
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            app="$dir/Rakkan.app/Contents"
+            mkdir -p "$app/MacOS" "$app/Resources" "$dir/cli"
+            cp "$bin/rakkan-app" "$app/MacOS/"
+            sed "s/VERSION/$version/g" dist/macos/Info.plist > "$app/Info.plist"
+            # the icon is drawn by the app itself; iconutil turns the PNGs into an .icns
+            "$bin/rakkan-app" --write-icons icons
+            set_dir=Rakkan.iconset; mkdir -p "$set_dir"
+            for n in 16 32 128 256 512; do
+              cp "icons/icon_$n.png" "$set_dir/icon_${n}x${n}.png"
+              cp "icons/icon_$((n * 2)).png" "$set_dir/icon_${n}x${n}@2x.png"
+            done
+            iconutil -c icns "$set_dir" -o "$app/Resources/Rakkan.icns"
+            # ad-hoc signature: without one, Apple Silicon reports a downloaded app as damaged
+            codesign --force --deep --sign - "$dir/Rakkan.app"
+            cp "$bin/rakkan" "$bin/wmproto" "$bin/rakkan-registry" "$dir/cli/"
+            cp dist/QUICKSTART.md LICENSE "$dir/"
+            ditto -c -k --keepParent "$dir" "$dir.zip"
+          else
+            cp "$bin/rakkan-app${{ matrix.ext }}" "$bin/rakkan${{ matrix.ext }}" "$bin/wmproto${{ matrix.ext }}" "$bin/rakkan-registry${{ matrix.ext }}" "$dir/"
+            cp dist/QUICKSTART.md LICENSE "$dir/"
+            if [ "${{ runner.os }}" = "Windows" ]; then
+              7z a "$dir.zip" "$dir" > /dev/null
+            else
+              zip -qr "$dir.zip" "$dir"
+            fi
+          fi
+      - name: Upload to the release
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v${{ needs.draft.outputs.v }}" "rakkan-${{ matrix.name }}.zip" --clobber
+
+  release:
+    needs: [draft, build]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # a full release, so /releases/latest always points at the newest build
+        run: gh release edit "v${{ needs.draft.outputs.v }}" --repo "${{ github.repository }}" --draft=false --latest

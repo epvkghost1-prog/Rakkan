@@ -1,0 +1,30 @@
+name: OpenTimestamps live test
+
+# Runs Rakkan's OpenTimestamps code against the real calendars and the Bitcoin chain (#32): the
+# machine Rakkan is built on can't reach them. Started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  # and on work branches for #32, so it can run before it's on main
+  push:
+    branches: ["issue-32-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ots:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Fetch the reference client's example proofs (data only, not committed)
+        run: |
+          mkdir -p ots-examples
+          for f in hello-world.txt hello-world.txt.ots; do
+            curl -sSfL -o "ots-examples/$f" "https://raw.githubusercontent.com/opentimestamps/opentimestamps-client/master/examples/$f"
+          done
+      - name: Live tests
+        env:
+          OTS_EXAMPLES: ${{ github.workspace }}/ots-examples
+        run: cargo test --release --manifest-path prototype/Cargo.toml --no-default-features --features sync --test ots_live -- --ignored --nocapture

@@ -1,0 +1,7 @@
+target/
+*.tmp
+# never commit signing keys or local registries
+rakkan-key.json
+*-key.json
+rakkan-registry/
+__pycache__/

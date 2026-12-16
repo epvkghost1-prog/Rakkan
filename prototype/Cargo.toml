@@ -1,0 +1,74 @@
+[package]
+name = "rakkan"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "wmproto"
+path = "src/main.rs"
+
+[[bin]]
+name = "rakkan"
+path = "src/bin/rakkan.rs"
+
+# the public registry service (#8): not part of the photographer's download
+[[bin]]
+name = "rakkan-registry"
+path = "src/bin/rakkan-registry.rs"
+required-features = ["registry"]
+
+# the desktop app (v0.2)
+[[bin]]
+name = "rakkan-app"
+path = "src/bin/rakkan-app.rs"
+required-features = ["app"]
+
+[features]
+default = ["app", "raw", "sync"]
+# syncing to a public registry (#8): an HTTP client
+sync = ["dep:ureq"]
+# the registry service itself (#8): an HTTP server
+registry = ["dep:tiny_http", "sync"]
+app = ["dep:eframe", "dep:rfd"]
+# raw camera files, read with LightCraft's pure-Rust decoder (MIT OR Apache-2.0)
+raw = ["dep:lightcraft-raw", "dep:lightcraft-color"]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff", "webp"] }
+rustfft = "6"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+crc32fast = "1"
+eframe = { version = "0.31", optional = true }
+rfd = { version = "0.15", optional = true }
+# pinned to a LightCraft main commit (storytold/lightcraft, MIT OR Apache-2.0)
+lightcraft-raw = { git = "https://github.com/storytold/lightcraft", rev = "bb08a697a41b2561a54f1b740245119503b24758", optional = true, default-features = false }
+lightcraft-color = { git = "https://github.com/storytold/lightcraft", rev = "bb08a697a41b2561a54f1b740245119503b24758", optional = true }
+kamadak-exif = "0.6"
+ureq = { version = "2", optional = true }
+tiny_http = { version = "0.12", optional = true }
+bip39 = "2"
+hkdf = "0.12"
+chacha20poly1305 = "0.10"
+flate2 = "1"
+c2pa = { version = "0.91.9", default-features = false, features = ["rust_native_crypto"] }
+ripemd = "0.1"
+sha1 = "0.10"
+pdf-writer = "0.15.0"
+
+[profile.release]
+debug = false
+
+[workspace]
+
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native"] }
+
+[dev-dependencies]
+x509-parser = "0.18"
