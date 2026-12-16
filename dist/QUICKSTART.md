@@ -2,8 +2,7 @@
 
 Rakkan keeps your name and AI-training terms attached to a photo, even after a platform strips
 its metadata: an invisible watermark, a fingerprint of the photo's own content, and a record
-signed with your key. This is a **prototype**. Version 0.2 adds a desktop app; the
-command-line tool is still included.
+signed with your key. This is an early version: the desktop app, plus the command-line tool.
 
 ## 1. Unzip and allow it to run
 
@@ -95,26 +94,24 @@ them:
   even if the thief tried to hand your photos to themselves first.
 - **Automatic backups:** after every batch and every change, Rakkan writes an encrypted backup
   to a folder you choose (iCloud Drive when your Mac has it). Only your words open it, so a
-  cloud folder is a good place. It keeps the newest five. Since 0.10.2 a backup only adds what's
-  new: your photos' records go into `frames-pack-…` files that are written once, and each
+  cloud folder is a good place. It keeps the newest five. Each backup only adds what's
+  new: your photos' records go into `rakkan-pack-…` files that are written once, and each
   backup is a small `rakkan-backup-…` file that lists them. Keep the folder's files together;
-  to restore, choose a `rakkan-backup-…` file and Rakkan finds the packs beside it. Backups made
-  by earlier versions still restore.
+  to restore, choose a `rakkan-backup-…` file and Rakkan finds the packs beside it.
 - **Keep my key in the Keychain** (Mac) or **Credential Manager** (Windows) moves your key out
   of its file into the computer's password store, under a name you choose (default "Rakkan
   signing key", account "Your Name (key 0f0c4e3d)"). On a Mac, find it in **Keychain Access**
   (search Spotlight; the Passwords app doesn't list app passwords) → **login**. **Check it's
   there** confirms it; **Rename** changes the name. Backups and **Back up my key…** still save
-  the whole key. (Keys moved with v0.7.0 are listed as "Rakkan", account = your public key,
-  until renamed.)
-- If you lose both the words and every backup, the last resort is proving ownership with your
-  raw files (planned: issue #31). So keep the words safe.
+  the whole key.
+- If you lose both the words and every backup, your key can't be recovered. So keep the words
+  safe.
 
 ## Hard to strip: the secret mark
 
-Each photo framed with 0.6 also carries a **secret mark**: a second, fainter pattern that's
-different for every photo and can only be computed with a secret kept in your registry (never
-in the file). The public watermark can be removed by someone who knows how Rakkan works; the
+Each framed photo also carries a **secret mark**: a second, fainter pattern that's different
+for every photo and can only be computed with a secret kept on your computer (from your recovery words, once
+you've made them), never in the file. The public watermark can be removed by someone who knows how Rakkan works; the
 secret one can't, because they don't have the secret. Verify finds the photo by its fingerprint
 and then checks for its secret mark: "secret mark present (score 21)". 6 or more is a find,
 and photos without the mark score about 0.
@@ -174,7 +171,7 @@ there too.
 
 A copy can be changed so much that no mark survives: blurred into mush, shrunk to a thumbnail,
 or repainted by an AI tool. Rakkan then looks for the photo two more ways. The fingerprint
-matches the photo's own detail points, and since 0.8 a second **layout fingerprint** matches the
+matches the photo's own detail points, and a second **layout fingerprint** matches the
 arrangement of its light and dark areas, which a redraw keeps. Verify shows **layout (redrawn or
 heavily changed)** when that found it. Tested on AI upscalers and on Stable Diffusion's way of
 re-encoding a picture, every redraw was still found.
@@ -215,7 +212,7 @@ Camera details can be forged, so this stops the casual case. The strong proof st
 file: a verified frame outranks a self-declared one in a dispute.
 
 Photos are also turned upright as the camera's orientation tag says (phones save portraits
-sideways); before v0.5 such photos were framed sideways.
+sideways).
 
 ## 3. Verified frames from raw files
 
@@ -303,7 +300,7 @@ is synced and stamped.
 ./rakkan profile --website https://me.example --social "@me" --licence "All rights reserved" --field "agency=none"
 ./rakkan export photo.jpg framed.jpg --terms ask --caption "Peeling paint" --place "Harbourtown, NSW" --field series=Walls
 ./rakkan amend 36e6093cc4727e5b --terms no          # change one photo's terms (its record ID)
-./rakkan new-key --new-key frames-key-2.json        # hand everything to a new key
+./rakkan new-key --new-key rakkan-key-2.json        # hand everything to a new key
 ./rakkan recovery                                   # make your 24 recovery words (once)
 ./rakkan backup --to "/path/to/iCloud Drive/Rakkan backups"
 ./rakkan restore --words "…24 words…" --backup rakkan-backup-2026-11-02-062434.fbk
@@ -341,47 +338,10 @@ each) against all the others. Your photos stay on your computer; nothing is uplo
 ## Other commands
 
 - `./rakkan strip framed.jpg stripped.png`: re-save only the pixels, as a social platform does,
-  to see that the Frame survives.
+  to see that the watermark and fingerprint survive.
 - `./wmproto read copy.jpg`: read just the watermark (`WM_ID_BITS=64` for Rakkan's 64-bit IDs).
 
 ## Good to know
-
-- **Version 0.12** is the first release as **Rakkan** (earlier **Frames**). It's a clean start:
-  make a new key; keys and backups from Frames don't carry over.
-- **Version 0.11.1** frames film scans from a lab's Fujifilm Frontier scanner (SP500, SP-3000
-  and others), which 0.11 refused for having no capture time.
-
-- **Version 0.11 adds evidence packs** (a PDF proving a copy is yours, from Verify), the **Check
-  a photo** page on the registry, and frames **Apple ProRAW** files (self-declared). Nothing to
-  re-frame.
-
-- **Version 0.10.2 makes backups incremental**: quick and small however big your library gets.
-  The first backup after updating writes everything once; older backups still restore.
-
-- **Version 0.10.1 is faster with a big library**: the Key & data tab, adding photos and
-  checking copies. Nothing to re-frame.
-
-- **Version 0.10 previews the public registry**: sync your records to get ledger receipts. No
-  public registry is running yet; `rakkan-registry` runs one on your own computer.
-
-- **Version 0.9 adds Content Credentials (C2PA)** to every photo framed from now on. Frame an
-  original again to give an older framed photo them.
-
-- **Version 0.8 adds the layout fingerprint** (copies redrawn or heavily changed are still
-  found) and gives each photo's public watermark its own position. Nothing to re-frame.
-
-- **Version 0.7 adds recovery words and automatic backups.** Make your words on the Key & data
-  tab: until you do, there are no automatic backups. Photos framed afterwards get secret marks
-  that your words alone can check.
-
-- **Version 0.6 adds the secret mark.** Photos framed with 0.5 or earlier still verify (without
-  a secret mark). Frame your original again to add one.
-
-- **Version 0.4 changes the watermark** so it is much fainter on grainy walls, ribbed or
-  patterned surfaces and noisy photos (issue #19). Photos framed with 0.3 or earlier still
-  verify. To get the cleaner version, frame your **original** again (Rakkan allows that and notes
-  that you framed it before); it won't frame a framed copy a second time, because a second
-  watermark on top would lower the quality.
 
 - The watermark is invisible at normal viewing. In very clean, smooth skies it may show as a
   faint grain at 100 % zoom.
