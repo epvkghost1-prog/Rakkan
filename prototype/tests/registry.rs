@@ -1,4 +1,4 @@
-//! The public registry service (#8) and its ledger (#15), in-process: sync a photographer's
+//! The public registry service and its ledger, in-process: sync a photographer's
 //! registry, check the receipts, look up terms, search with a copy, show the certificate.
 
 use image::{Rgb, RgbImage};
@@ -100,7 +100,7 @@ fn sync_receipts_terms_search_and_certificate() {
     let stranger = post(&svc, "/v1/search", &registry_api::search_request(&picture(99, 900, 620)));
     assert!(stranger["hits"].as_array().unwrap().is_empty(), "{stranger}");
 
-    // the check page (#43): a grey copy alone, as the browser makes it, finds the photo and says
+    // the check page: a grey copy alone, as the browser makes it, finds the photo and says
     // whose it is; a stranger finds nothing; a copy too big to be a grey copy is refused
     let grey = |img: &RgbImage, long: u32| serde_json::json!({ "gray": rakkan::record::StoredThumb::from_gray(&rakkan::fp::gray(img, long)) });
     let found = post(&svc, "/v1/check", &grey(&copy, registry_api::CHECK_LONG));

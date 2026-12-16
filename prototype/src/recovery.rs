@@ -1,4 +1,4 @@
-//! Recovery words, the recovery key and encrypted backups (#9).
+//! Recovery words, the recovery key and encrypted backups.
 //!
 //! At setup Rakkan makes 24 recovery words (256 random bits) for the photographer to keep in a
 //! password manager. Everything needed after a lost or stolen computer comes from them:
@@ -115,7 +115,7 @@ impl Recovery {
     }
 }
 
-/// A photo's secret-mark seed from the secret-mark key and its record ID (#9).
+/// A photo's secret-mark seed from the secret-mark key and its record ID.
 pub fn seed_for(mark_key: &[u8; 32], record_id: &str) -> u64 {
     let hk = hkdf::Hkdf::<Sha256>::new(Some(b"rakkan secret mark v1"), mark_key);
     let mut out = [0u8; 8];
@@ -126,7 +126,7 @@ pub fn seed_for(mark_key: &[u8; 32], record_id: &str) -> u64 {
 }
 
 /// The recovery key handing every key that registered it to a new key, and revoking them from
-/// a date (#9). Signed by the recovery key. Changes the old keys sign after `from` are ignored.
+/// a date. Signed by the recovery key. Changes the old keys sign after `from` are ignored.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Takeover {
     pub recovery_key: String,
@@ -217,7 +217,7 @@ pub fn default_backup_dir() -> PathBuf {
     base.join("Rakkan backups")
 }
 
-/// Backups, since 0.10.2 (#40): a small **manifest** per backup (`rakkan-backup-<time>.fbk`:
+/// Backups: a small **manifest** per backup (`rakkan-backup-<time>.fbk`:
 /// the key file, the registry's small files, and a list of its big files with their hashes and
 /// which pack holds each) and **packs** (`rakkan-pack-<time>-<n>.fpk`: the big files, i.e. the
 /// photos' entries with their fingerprints). A pack is never changed once written, so a backup
@@ -416,7 +416,7 @@ pub fn back_up(key_path: &Path, reg_dir: &Path, dest: &Path, keep: usize) -> Res
     Ok(path)
 }
 
-/// Write a backup in the first format (one file holding everything), as Rakkan did up to 0.10.1.
+/// Write a backup in the first format (one file holding everything), the first backup format.
 /// Only for tests of restoring such backups.
 #[doc(hidden)]
 pub fn back_up_first_format(key_path: &Path, reg_dir: &Path, dest: &Path) -> Result<PathBuf, String> {

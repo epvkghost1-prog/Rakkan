@@ -1,4 +1,4 @@
-//! #5: `rakkan export` refuses a photo someone else has already framed, by its metadata, its
+//! `rakkan export` refuses a photo someone else has already framed, by its metadata, its
 //! watermark or its fingerprint, and allows the photographer to re-frame their original (but not
 //! a framed copy).
 

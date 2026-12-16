@@ -1,4 +1,4 @@
-//! Details that can change after framing (#30) and the extra fields people can add (#28).
+//! Details that can change after framing and the extra fields people can add.
 //!
 //! The pixels carry only the record's ID and the fingerprint is of the picture, so neither holds
 //! the photographer's details. Those can change without touching the photo:
@@ -24,7 +24,7 @@ const MAX_CAPTION: usize = 2000;
 const MAX_SHORT: usize = 300;
 const MAX_SOCIALS: usize = 10;
 
-/// A "label: value" pair anyone can add (#28): "series: Walls", "film: Portra 400".
+/// A "label: value" pair anyone can add: "series: Walls", "film: Portra 400".
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Field {
     pub label: String,
@@ -65,7 +65,7 @@ fn check_fields(fields: &[Field]) -> Result<(), String> {
     Ok(())
 }
 
-/// One photo's details (#28), chosen per batch when framing and changeable by amendment.
+/// One photo's details, chosen per batch when framing and changeable by amendment.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Details {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -122,7 +122,7 @@ impl Details {
     }
 }
 
-/// The photographer's public profile (#28, #30), signed by their key. Each update is a new
+/// The photographer's public profile, signed by their key. Each update is a new
 /// version; the latest is what Verify shows.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Profile {
@@ -144,7 +144,7 @@ pub struct Profile {
     pub copyright: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<Field>,
-    /// The public half of the photographer's recovery key (#9). Set once: later versions can't
+    /// The public half of the photographer's recovery key. Set once: later versions can't
     /// change it (see `Registry::recovery_key_for`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recovery_key: Option<String>,
@@ -202,7 +202,7 @@ impl Profile {
     }
 }
 
-/// A change to one framed photo's record (#30). Only what's set changes.
+/// A change to one framed photo's record. Only what's set changes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Amendment {
     pub record_id: String,
@@ -220,7 +220,7 @@ pub struct Amendment {
     pub details: Option<Details>,
 }
 
-/// A key handing its photos and profile to a new key (#30), signed by the old key.
+/// A key handing its photos and profile to a new key, signed by the old key.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Succession {
     pub old_key: String,
@@ -345,7 +345,7 @@ impl Registry {
         let mut out: Vec<(String, Option<String>)> = vec![(key.to_string(), None)];
         for _ in 0..16 {
             let Some(last) = out.last().map(|l| l.0.clone()) else { break };
-            // the recovery key outranks the daily key (#9): a takeover signed after this key
+            // the recovery key outranks the daily key: a takeover signed after this key
             // registered the recovery key hands it over, whatever the daily key signed
             if let Some(r) = self.recovery_key_for(&last) {
                 let since = self.profiles(&last).into_iter().find(|p| p.data.recovery_key.as_deref() == Some(r.as_str())).and_then(|p| when(&p.data.updated_at));

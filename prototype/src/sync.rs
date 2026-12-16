@@ -1,4 +1,4 @@
-//! Talking to a public registry (#8): sync a photographer's signed items to it and keep the
+//! Talking to a public registry: sync a photographer's signed items to it and keep the
 //! receipts, look up a photo's terms, search with a copy. The registry's log key is pinned the
 //! first time (in the local registry's `public-registry.json`), so a registry that changes its key
 //! (or an impostor) is caught: every receipt is checked against the pinned key before it's kept.
@@ -142,7 +142,7 @@ pub fn search(url: &str, img: &image::RgbImage) -> Result<Vec<SearchHit>, String
     Ok(h.hits)
 }
 
-/// When a synced item existed by, from the registry's Bitcoin-confirmed stamps (#32): the
+/// When a synced item existed by, from the registry's Bitcoin-confirmed stamps: the
 /// earliest confirmed stamp after the item, its proof, checked against the pinned log key and a
 /// block explorer. (block height, block time in Unix seconds), or None while no stamp after the
 /// item is confirmed yet (a few hours after it was logged).

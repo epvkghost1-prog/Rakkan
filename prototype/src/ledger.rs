@@ -1,14 +1,14 @@
-//! The public ledger (#8, #15): an append-only Merkle log of hashes of signed items.
+//! The public ledger: an append-only Merkle log of hashes of signed items.
 //!
 //! The ledger is the forever proof; the registry's index is the public reference; the
-//! photographer's computer keeps its own copy (DESIGN.md → *The ledger, the index and the
-//! photographer's copy*). One leaf per signed item (a framed photo's record, a profile version,
+//! photographer's computer keeps its own copy (DESIGN.md → *The registry and the
+//! public ledger*). One leaf per signed item (a framed photo's record, a profile version,
 //! an amendment, a key hand-over, a recovery takeover); leaf = SHA-256 of the item's canonical
 //! bytes. The log only grows. Its operator signs tree heads (size, root, time), and each item's
 //! uploader gets a **receipt**: the item's place in the log, the hashes that lead from it to the
 //! root, and the signed tree head. Anyone can check a receipt against the item and the log's
 //! public key without trusting the operator; the tree head's root is what gets stamped on
-//! Bitcoin with OpenTimestamps (#32), which pins the date.
+//! Bitcoin with OpenTimestamps, which pins the date.
 //!
 //! The tree is RFC 6962's (Certificate Transparency): leaf hash = SHA-256(0x00 ‖ data), node
 //! hash = SHA-256(0x01 ‖ left ‖ right), split at the largest power of two below the size. Proofs
@@ -261,7 +261,7 @@ impl Item {
 }
 
 /// A signed tree head: the log's size, root and time, signed by the log's key. Its root is what
-/// gets stamped (#32).
+/// gets stamped.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TreeHead {
     pub size: u64,
@@ -331,7 +331,7 @@ impl Receipt {
     }
 }
 
-/// Check that an item existed by a Bitcoin block's time (#32): the item is leaf `leaf_index`
+/// Check that an item existed by a Bitcoin block's time: the item is leaf `leaf_index`
 /// under a tree head the log signed (`proof`), and that head's root is what an OpenTimestamps
 /// proof (`ots`) commits to in a block. `merkle_root_at(height)` gives a block's Merkle root and
 /// time (from a block explorer or your own node). Returns (block height, block time in Unix

@@ -1,4 +1,4 @@
-//! #42: the evidence pack. One PDF that shows a platform or a lawyer why a copy found online is
+//! The evidence pack. One PDF that shows a platform or a lawyer why a copy found online is
 //! the photographer's: the registered photo beside the copy with the fingerprint match drawn
 //! between them, the watermark and secret-mark readings, the signed record, Content
 //! Credentials, the ledger receipt and Bitcoin date, and a page on how anyone can check each

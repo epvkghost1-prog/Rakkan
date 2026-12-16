@@ -1,4 +1,4 @@
-//! OpenTimestamps (#32): proof that the ledger's root existed by a Bitcoin block's time.
+//! OpenTimestamps: proof that the ledger's root existed by a Bitcoin block's time.
 //!
 //! The registry stamps its signed tree heads: it sends the root (32 bytes) to the public
 //! OpenTimestamps calendars, which aggregate many such hashes into one Bitcoin transaction a few

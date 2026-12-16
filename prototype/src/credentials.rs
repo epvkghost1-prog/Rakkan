@@ -1,11 +1,11 @@
-//! Content Credentials (C2PA) in framed photos (#36).
+//! Content Credentials (C2PA) in framed photos.
 //!
 //! C2PA is the open standard behind Content Credentials: a signed manifest inside the file that
 //! tools and platforms read. Rakkan adds one to every framed photo, with:
 //! - `cawg.training-mining`: the photo's AI terms in the industry's own words ("no" →
 //!   `notAllowed`, "ask" → `constrained` with how to ask, "yes" → `allowed`);
 //! - `c2pa.actions.v2` with `c2pa.created` and the photo's IPTC digital source type (a camera
-//!   photo is `digitalCapture`: Rakkan only frames photos, #20);
+//!   photo is `digitalCapture`: Rakkan only frames photos);
 //! - `cawg.metadata`: the photographer's name, contact and the photo's title;
 //! - `rakkan.record`: the link to the Rakkan record (its ID, which the watermark carries, and
 //!   hashes of the signed record and the fingerprint), so a copy whose manifest was stripped
@@ -15,7 +15,7 @@
 //! certificate issued by a certificate authority (self-signed is refused), so Rakkan issues one
 //! locally: a small authority per photographer, whose key is derived from theirs, and a
 //! certificate for their key. Validators show such a signer as valid but not on their trust list
-//! until the project's authority joins the C2PA trust list (with the public registry, #8). The
+//! until the project's authority joins the C2PA trust list (with the public registry). The
 //! certificates are built here in a few dozen lines of DER rather than with another crypto stack.
 
 use crate::record::{AiTraining, SignedRecord};
@@ -164,7 +164,7 @@ pub fn embed(file: &[u8], mime: &str, signed: &SignedRecord, key: &SigningKey, p
             "public_key": r.public_key,
             "record_sha256": hex::encode(Sha256::digest(&record_json)),
             "fingerprint_sha256": r.fingerprint_sha256,
-            "registry": "local; the public registry is planned (#8)",
+            "registry": "local",
         }),
     )
     .map_err(c)?;

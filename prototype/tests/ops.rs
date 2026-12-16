@@ -105,7 +105,7 @@ fn scan_reports_progress_and_can_be_cancelled() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #24: files with a raw camera file's name that really hold a JPEG (some exports and syncs keep
+/// Files with a raw camera file's name that really hold a JPEG (some exports and syncs keep
 /// the original name) are read as the JPEG, framed self-declared with a note, verified, and
 /// included in the scan; they can't stand in as a raw original.
 #[test]
@@ -159,7 +159,7 @@ fn jpegs_named_as_raw_files_are_read_as_jpegs() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #20: the evidence gate. Pictures with no camera details, screenshots and AI-marked files
+/// The evidence gate. Pictures with no camera details, screenshots and AI-marked files
 /// aren't framed; a framed copy keeps the camera details (never GPS) and the signed record says
 /// how the capture was established.
 #[test]
@@ -225,7 +225,7 @@ fn photos_are_read_upright() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #23: what tells two near-identical pictures apart.
+/// What tells two near-identical pictures apart.
 #[test]
 fn burst_shots_are_told_apart_from_duplicates() {
     use rakkan::ops::{Shot, different_shots};
@@ -251,7 +251,7 @@ fn burst_shots_are_told_apart_from_duplicates() {
     assert_eq!(different_shots(&raw("IMG_1.jpg"), &raw("IMG_2.jpg")), None);
 }
 
-/// #23: a photographer can frame every shot of a burst; the same shot again gets a note; another
+/// A photographer can frame every shot of a burst; the same shot again gets a note; another
 /// photographer's near-identical shot is still refused.
 #[test]
 fn bursts_can_be_framed_by_their_photographer() {
@@ -286,7 +286,7 @@ fn bursts_can_be_framed_by_their_photographer() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #23: the scan reports the same picture in two files (a duplicate, a burst) apart from false
+/// The scan reports the same picture in two files (a duplicate, a burst) apart from false
 /// matches between different photos.
 #[test]
 fn scan_reports_duplicates_and_bursts_apart() {
@@ -310,7 +310,7 @@ fn scan_reports_duplicates_and_bursts_apart() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #22: a batch framed on several threads: every photo framed once, results in order, unique
+/// A batch framed on several threads: every photo framed once, results in order, unique
 /// output names even for photos with the same name, and its own dated folder.
 #[test]
 fn batches_frame_in_parallel_into_their_own_folder() {
@@ -369,7 +369,7 @@ fn batches_frame_in_parallel_into_their_own_folder() {
 
 #[test]
 fn redrawn_copies_are_found_by_their_layout() {
-    // #29: a copy shrunk to 50 px and blown up again (about what an AI redraw keeps) loses the
+    // A copy shrunk to 50 px and blown up again (about what an AI redraw keeps) loses the
     // feature points but keeps the arrangement of light and dark
     rakkan::wm::set_id_bits(64);
     let d = scratch("layout");
@@ -400,7 +400,7 @@ fn redrawn_copies_are_found_by_their_layout() {
 
 #[test]
 fn framed_photos_carry_content_credentials() {
-    // #36: a signed C2PA manifest with the AI terms, the photographer and the Rakkan record
+    // A signed C2PA manifest with the AI terms, the photographer and the Rakkan record
     rakkan::wm::set_id_bits(64);
     let d = scratch("c2pa");
     rakkan::evidence::save_with_camera(&picture(21, 900, 600), &d.join("mine.png"), &rakkan::evidence::test_camera()).unwrap();
@@ -438,7 +438,7 @@ fn framed_photos_carry_content_credentials() {
 
 #[test]
 fn content_credentials_carry_on_from_the_source() {
-    // #36: a source with its own Content Credentials (here: a framed photo's) becomes the parent
+    // A source with its own Content Credentials (here: a framed photo's) becomes the parent
     // ingredient of the new manifest, and the watermark is declared as an action
     rakkan::wm::set_id_bits(64);
     let d = scratch("c2pa-parent");

@@ -61,7 +61,7 @@ pub struct KeyFile {
     pub secret: String,
     /// Ed25519 public key (hex).
     pub public: String,
-    /// Keys derived from the photographer's recovery words (#9), when they made them: the
+    /// Keys derived from the photographer's recovery words, when they made them: the
     /// public half of the recovery key, the key that seeds secret marks, and the key that
     /// encrypts backups (hex). The recovery key's secret half is never stored.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -71,18 +71,18 @@ pub struct KeyFile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backup_key: Option<String>,
     /// "os": the secrets (the key's secret half, the secret-mark key and the backup key) are kept
-    /// in the computer's password store, not in this file (#9).
+    /// in the computer's password store, not in this file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub store: Option<String>,
-    /// The item's name and account in the password store (#33). Keys moved before #33 have
-    /// none and use "Rakkan" and the public key.
+    /// The item's name and account in the password store. A key stored without them uses
+    /// "Rakkan" and the public key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub store_service: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub store_account: Option<String>,
 }
 
-/// The password-store item name Rakkan uses for keys (#33).
+/// The password-store item name Rakkan uses for keys.
 pub const STORE_SERVICE: &str = "Rakkan signing key";
 
 // never prints the secrets
@@ -198,7 +198,7 @@ impl KeyFile {
     /// [`save`] with a given password store.
     pub fn save_with(&self, path: &Path, store: &dyn SecretStore) -> Result<(), String> {
         let secrets = Secrets { secret: self.secret.clone(), mark_key: self.mark_key.clone(), backup_key: self.backup_key.clone() };
-        // a key new to the store gets the readable name (#33)
+        // a key new to the store gets the readable name
         let (service, account) = if self.store_service.is_some() || self.store_account.is_some() { self.store_names() } else { (STORE_SERVICE.to_string(), self.default_store_account()) };
         store.set(&service, &account, &serde_json::to_string(&secrets).map_err(|e| e.to_string())?)?;
         let stub = KeyFile { secret: String::new(), mark_key: None, backup_key: None, store: Some("os".into()), store_service: Some(service), store_account: Some(account), ..self.plain() };
@@ -248,7 +248,7 @@ impl KeyFile {
         Ok(k)
     }
 
-    /// Move a key file's secrets into a password store (#9) under a readable name (#33): written,
+    /// Move a key file's secrets into a password store under a readable name: written,
     /// read back and compared, and only then removed from the file. `account`: the item's
     /// account name (default "Jo Tester (key 0f0c4e3d)").
     pub fn move_to_store(path: &Path, store: &dyn SecretStore, account: Option<&str>) -> Result<(String, String), String> {
@@ -266,7 +266,7 @@ impl KeyFile {
         Ok((service, account))
     }
 
-    /// Give a key already in the password store a new account name (#33): written under the new
+    /// Give a key already in the password store a new account name: written under the new
     /// name, read back and compared, the key file updated, and only then the old item removed.
     pub fn rename_in_store(path: &Path, store: &dyn SecretStore, account: &str) -> Result<(String, String), String> {
         let k = Self::load_with(path, Some(store))?;
@@ -290,7 +290,7 @@ impl KeyFile {
         Ok((service, account.into()))
     }
 
-    /// Whether the key's item is in the password store and holds this key (#33).
+    /// Whether the key's item is in the password store and holds this key.
     pub fn check_store(path: &Path, store: &dyn SecretStore) -> Result<(String, String), String> {
         let k = Self::load_with(path, Some(store))?;
         if k.store.is_none() {
@@ -395,7 +395,7 @@ pub struct Record {
     pub pixels_sha256: String,
     /// SHA-256 of the photo's fingerprint (see [`StoredFingerprint::hash`]).
     pub fingerprint_sha256: String,
-    /// How strong the evidence of authorship is (#4). Records made before trust levels have
+    /// How strong the evidence of authorship is. Records made before trust levels have
     /// none and count as self-declared. Left out when empty, so older records keep their
     /// signatures.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -403,11 +403,11 @@ pub struct Record {
     /// The camera original a verified frame was made from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub original: Option<Original>,
-    /// The evidence that the picture is a photo (#20): how it was made (IPTC digital source
+    /// The evidence that the picture is a photo: how it was made (IPTC digital source
     /// type), the camera, and how Rakkan established it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capture: Option<crate::evidence::Capture>,
-    /// Caption, place, licence and open fields (#28).
+    /// Caption, place, licence and open fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub details: Option<crate::profile::Details>,
 }
@@ -419,7 +419,7 @@ impl Record {
     }
 }
 
-/// How strong a frame's evidence of authorship is (DESIGN.md → Trust levels). A dispute is
+/// How strong a frame's evidence of authorship is (DESIGN.md → Trust levels and camera originals). A dispute is
 /// decided by level first, then time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -539,12 +539,12 @@ pub struct Entry {
     /// Missing in entries made before thumbnails were added.
     #[serde(default)]
     pub thumbnail: Option<StoredThumb>,
-    /// The seed of the photo's secret mark (#29), hex. Kept only here, never in the file or the
+    /// The seed of the photo's secret mark, hex. Kept only here, never in the file or the
     /// public record: whoever holds it can find the mark, and could remove it. A public ledger
     /// must keep it private.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secret: Option<String>,
-    /// The seed comes from the photographer's recovery words and the record ID (#9): it isn't
+    /// The seed comes from the photographer's recovery words and the record ID: it isn't
     /// stored, so the words alone can check the mark after everything else is lost.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub secret_from_words: bool,
@@ -572,18 +572,18 @@ impl StoredThumb {
 /// A local stand-in for the public registry: one JSON file per framed photo.
 pub struct Registry {
     pub dir: PathBuf,
-    /// The photographer's secret-mark key (#9), set by the app or the command-line tool once the
+    /// The photographer's secret-mark key, set by the app or the command-line tool once the
     /// key is loaded: it gives the seeds of photos framed after the recovery words were made.
     mark_key: std::sync::Mutex<Option<[u8; 32]>>,
     /// The entries with their fingerprints decoded, read once and kept up to date as photos are
-    /// added (#22): a batch would otherwise re-read and re-decode the whole registry per photo.
+    /// added: a batch would otherwise re-read and re-decode the whole registry per photo.
     cache: std::sync::Mutex<Option<std::sync::Arc<Vec<(Entry, Fingerprint)>>>>,
-    /// The entries' layout fingerprints (#29), worked out from their thumbnails the first time a
+    /// The entries' layout fingerprints, worked out from their thumbnails the first time a
     /// copy needs the layout finder, then kept up to date like `cache`.
     layouts: std::sync::Mutex<Option<std::sync::Arc<Vec<LayoutRef>>>>,
 }
 
-/// A registered photo's layout fingerprint and thumbnail (#29), for the layout finder.
+/// A registered photo's layout fingerprint and thumbnail, for the layout finder.
 #[derive(Clone)]
 pub struct LayoutRef {
     pub id: String,
@@ -611,7 +611,7 @@ impl Registry {
         if let Some(v) = c.as_ref() {
             return v.clone();
         }
-        // a few milliseconds each, so a big registry is done on several cores (#40); contiguous
+        // a few milliseconds each, so a big registry is done on several cores; contiguous
         // chunks joined in order keep the list's order
         let threads = if indexed.len() < 64 { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8) };
         let per = indexed.len().div_ceil(threads).max(1);
@@ -692,7 +692,8 @@ impl Registry {
         *self.mark_key.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = k;
     }
 
-    /// The seed of an entry's secret mark: stored (v0.6), or derived from the mark key (#9).
+    /// The seed of an entry's secret mark: derived from the mark key, or stored with the entry when
+    /// the photo was framed before the recovery words were made.
     pub fn seed_of(&self, e: &Entry) -> Option<u64> {
         if let Some(s) = &e.secret {
             return u64::from_str_radix(s, 16).ok();
@@ -749,7 +750,7 @@ pub fn xmp(s: &SignedRecord) -> String {
     xmp_with(s, None)
 }
 
-/// [`xmp`] plus the standard fields that photo tools already show (#28): the caption, place and
+/// [`xmp`] plus the standard fields that photo tools already show: the caption, place and
 /// licence from the record's details, the copyright line, website and default licence from the
 /// photographer's profile.
 pub fn xmp_with(s: &SignedRecord, profile: Option<&crate::profile::Profile>) -> String {
@@ -961,7 +962,7 @@ mod tests {
         let store = MemStore(Default::default(), false);
         let (service, account) = KeyFile::move_to_store(&path, &store, None).unwrap();
         assert_eq!(service, STORE_SERVICE);
-        assert_eq!(account, format!("A (key {})", &k.public[..8]), "a readable name (#33)");
+        assert_eq!(account, format!("A (key {})", &k.public[..8]), "a readable name");
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(!text.contains(&k.secret) && !text.contains(&"11".repeat(32)) && text.contains("\"store\": \"os\""));
         let back = KeyFile::load_with(&path, Some(&store)).unwrap();
@@ -977,7 +978,7 @@ mod tests {
         assert_eq!(KeyFile::check_store(&path, &store).unwrap(), (STORE_SERVICE.to_string(), "My Rakkan key".to_string()));
         assert!(store.get(STORE_SERVICE, &account).is_err());
         assert_eq!(KeyFile::load_with(&path, Some(&store)).unwrap().secret, k.secret);
-        // a key moved before #33 (item "Rakkan", account = public key) still loads
+        // a key stored without a name (item "Rakkan", account = public key) still loads
         let old = d.join("old.json");
         let mut legacy = KeyFile::generate("B", "b@example.com");
         legacy.store = Some("os".into());

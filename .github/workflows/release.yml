@@ -76,7 +76,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup target add ${{ matrix.target }}
       - name: Build
-        # the registry service (#8) ships too, so photographers can try the ledger locally
+        # the registry service ships too, so photographers can try the ledger locally
         run: cargo build --release --manifest-path prototype/Cargo.toml --target ${{ matrix.target }} --features registry
       - name: Package
         shell: bash

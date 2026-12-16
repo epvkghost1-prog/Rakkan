@@ -93,8 +93,8 @@ impl Match {
 
 /// "The same photo" needs at least this many agreeing point pairs...
 pub const MIN_INLIERS: usize = 12;
-/// ...spread over at least this many cells of the 8 × 8 grid. Chosen from the tests in the
-/// README: chance agreements between unrelated photos reached 18 pairs but never more than 3
+/// ...spread over at least this many cells of the 8 × 8 grid. Chosen from tests on real and
+/// benchmark photos: chance agreements between unrelated photos reached 18 pairs but never more than 3
 /// cells; real copies covered 6 to 48.
 pub const MIN_CELLS: usize = 6;
 
@@ -437,7 +437,7 @@ pub fn compare(a: &Fingerprint, b: &Fingerprint) -> Match {
 pub type PointPair = ((f64, f64), (f64, f64));
 
 /// [`compare`], with the agreeing point pairs it counted: each `a` point and the `b` point it
-/// matched, in the two fingerprints' standard-size pixels (the evidence pack draws them, #42).
+/// matched, in the two fingerprints' standard-size pixels (the evidence pack draws them).
 pub fn compare_pairs(a: &Fingerprint, b: &Fingerprint) -> (Match, Vec<PointPair>) {
     let none = Match { inliers: 0, candidates: 0, cells: 0, transform: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0], homography: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0] };
     // close descriptions: best match clearly better than the runner-up

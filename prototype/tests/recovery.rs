@@ -1,4 +1,4 @@
-//! #9: recovery words. Lose the computer, restore from the words and a backup; lose the key to a
+//! Recovery words. Lose the computer, restore from the words and a backup; lose the key to a
 //! thief, revoke it from a date and keep going.
 
 use image::{Rgb, RgbImage};

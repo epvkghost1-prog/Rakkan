@@ -1,4 +1,4 @@
-//! Rakkan desktop app (v0.2): frame photos, verify copies, make test copies, run the
+//! Rakkan desktop app: frame photos, verify copies, make test copies, run the
 //! false-match scan and look after the signing key, without the command line.
 //!
 //! `rakkan-app [--tab frame|verify|test|scan|library|key] [FILES or a FOLDER...]`
@@ -164,16 +164,16 @@ struct Settings {
     out_dir: Option<PathBuf>,
     terms: Option<AiTraining>,
     png: bool,
-    /// Where the automatic encrypted backups go (#9); `recovery::default_backup_dir` otherwise.
+    /// Where the automatic encrypted backups go; `recovery::default_backup_dir` otherwise.
     #[serde(default)]
     backup_dir: Option<PathBuf>,
     /// Automatic backups are on unless turned off.
     #[serde(default)]
     backups_off: bool,
-    /// Put each batch in its own dated folder inside the output folder (#22).
+    /// Put each batch in its own dated folder inside the output folder.
     #[serde(default)]
     batch_folders: bool,
-    /// The public registry to sync to (#8), when the photographer set one.
+    /// The public registry to sync to, when the photographer set one.
     #[serde(default)]
     registry_url: Option<String>,
 }
@@ -220,7 +220,7 @@ enum JobResult {
         rows: Result<Vec<(String, Checked)>, String>,
     },
     Scan(Result<ScanReport, String>),
-    /// An evidence pack written (#42): where, and notes for the photographer.
+    /// An evidence pack written: where, and notes for the photographer.
     Pack(Result<(PathBuf, Vec<String>), String>),
 }
 
@@ -354,7 +354,7 @@ fn opt_text(v: &mut Option<String>) -> &mut String {
     v.get_or_insert_with(String::new)
 }
 
-/// Rows of "label | value" boxes with Remove, and Add a field (#28).
+/// Rows of "label | value" boxes with Remove, and Add a field.
 fn fields_editor(ui: &mut egui::Ui, id: &str, fields: &mut Vec<Field>, label_hint: &str, value_hint: &str) {
     let mut remove = None;
     for (i, f) in fields.iter_mut().enumerate() {
@@ -376,7 +376,7 @@ fn fields_editor(ui: &mut egui::Ui, id: &str, fields: &mut Vec<Field>, label_hin
     }
 }
 
-/// Amber notes for typed text that looks private (#28).
+/// Amber notes for typed text that looks private.
 fn privacy_notes(ui: &mut egui::Ui, warnings: Vec<String>, why: &str) {
     if warnings.is_empty() {
         return;
@@ -421,18 +421,18 @@ struct LibraryItem {
     entry: Entry,
     file: Option<PathBuf>,
     texture: Option<TextureHandle>,
-    /// The record as it stands now: amendments applied (#30).
+    /// The record as it stands now: amendments applied.
     current: Current,
 }
 
-/// Files added in the background (#21), for the tab they were dropped on.
+/// Files added in the background, for the tab they were dropped on.
 enum Added {
     Frame(Vec<(PathBuf, Option<PathBuf>)>),
     Verify(Vec<PathBuf>),
     Test(Option<PathBuf>),
 }
 
-/// Making recovery words (#9): shown once, then three of them checked, and only then applied.
+/// Making recovery words: shown once, then three of them checked, and only then applied.
 struct WordsSetup {
     words: Recovery,
     text: String,
@@ -441,7 +441,7 @@ struct WordsSetup {
     answers: [String; 3],
 }
 
-/// The "Change…" form on a Library card (#30).
+/// The "Change…" form on a Library card.
 struct Change {
     id: String,
     terms: AiTraining,
@@ -459,13 +459,13 @@ struct App {
     /// Photos to frame, each with the raw file it was exported from (a verified frame), if any.
     queue: Vec<(PathBuf, Option<PathBuf>)>,
     title: String,
-    /// Caption, place, licence and open fields for the batch (#28).
+    /// Caption, place, licence and open fields for the batch.
     details: Details,
-    /// The batch's name, for its folder when each batch gets one (#22).
+    /// The batch's name, for its folder when each batch gets one.
     batch_name: String,
     /// Where the last batch went.
     last_batch_dir: Option<PathBuf>,
-    /// Files being added in the background (#21): the result arrives here.
+    /// Files being added in the background: the result arrives here.
     adding: Option<Receiver<Added>>,
     framed: Vec<Result<Framed, (PathBuf, String)>>,
     // verify
@@ -485,21 +485,21 @@ struct App {
     // key
     key_name: String,
     key_contact: String,
-    /// The "Your details" form (#28, #30), loaded from the latest signed profile.
+    /// The "Your details" form, loaded from the latest signed profile.
     profile: Option<(Profile, String)>,
     confirm_new_key: bool,
-    // recovery (#9)
+    // recovery
     /// A pop-up for the recovery-word notifications only (owner, 2 Nov 2026): (title, text, is an
     /// error). Everything else stays in the status line.
     popup: Option<(String, String, bool)>,
-    /// The account name for the key in the password store (#33).
+    /// The account name for the key in the password store.
     store_account: String,
     words_setup: Option<WordsSetup>,
     restore_words: String,
     restore_file: Option<PathBuf>,
     revoke_words: String,
     revoke_from: String,
-    /// The public registry address being edited, and a sync running in the background (#8).
+    /// The public registry address being edited, and a sync running in the background.
     registry_url: String,
     /// The registry kept open for the current data folder (see `registry`).
     open_registry: std::cell::RefCell<Option<(PathBuf, Arc<Registry>)>>,
@@ -596,7 +596,7 @@ impl App {
     }
 
     /// The registry of the current data folder. One is kept open and shared, so its index (every
-    /// fingerprint, read from disk) and layout codes are built once, not for every check (#40).
+    /// fingerprint, read from disk) and layout codes are built once, not for every check.
     /// `forget_registry` drops it when the files may have changed behind it.
     fn registry(&self) -> Result<Arc<Registry>, String> {
         let dir = self.data_dir.join(REGISTRY_DIR);
@@ -624,7 +624,7 @@ impl App {
         self.settings.backup_dir.clone().unwrap_or_else(recovery::default_backup_dir)
     }
 
-    /// The automatic encrypted backup (#9), after framing and after any change. Quietly does
+    /// The automatic encrypted backup, after framing and after any change. Quietly does
     /// nothing until the recovery words are made.
     fn auto_backup(&mut self) {
         if self.settings.backups_off || !self.key.as_ref().is_ok_and(|k| k.backup_key.is_some()) {
@@ -728,7 +728,7 @@ impl App {
 
     /// Files dropped on the window or passed on the command line go to the current tab.
     /// Add dropped or picked files to the current tab. Folders are read and photos paired with
-    /// their raw files on a background thread (#21): in a synced folder (iCloud) reading files can
+    /// their raw files on a background thread: in a synced folder (iCloud) reading files can
     /// make the computer download them, and the window must keep drawing meanwhile.
     fn add_files(&mut self, files: Vec<PathBuf>) {
         let mut files = files;
@@ -870,7 +870,7 @@ impl App {
         }
         let files = std::mem::take(&mut self.queue);
         let png = self.settings.png;
-        // each batch in its own folder when asked (#22)
+        // each batch in its own folder when asked
         let out_dir = if self.settings.batch_folders { ops::batch_folder(&self.out_dir(), &self.batch_name) } else { self.out_dir() };
         if let Err(e) = std::fs::create_dir_all(&out_dir) {
             self.queue = files;
@@ -882,7 +882,7 @@ impl App {
         let inputs: Vec<PathBuf> = files.iter().map(|(f, _)| f.clone()).collect();
         let items: Vec<ops::BatchItem> = files.into_iter().zip(ops::batch_outputs(&inputs, &out_dir, png)).map(|((input, original), output)| ops::BatchItem { input, original, output }).collect();
         self.spawn("Framing photos", move |progress, cancel| {
-            // several photos at once (#22)
+            // several photos at once
             let report = |done: usize, n: usize, name: &str| progress(done as f32 / n.max(1) as f32, &format!("Framed {name} ({done} of {n})"));
             let results = ops::frame_batch(&items, &key, &reg, &opts, ops::scan_threads(), &report, cancel);
             JobResult::Framed(items.iter().zip(results).map(|(it, r)| r.map_err(|e| (it.input.clone(), e))).collect())
@@ -924,7 +924,7 @@ impl App {
         });
     }
 
-    /// Make an evidence pack for a verified copy (#42): a PDF for a takedown request or a
+    /// Make an evidence pack for a verified copy: a PDF for a takedown request or a
     /// dispute. Shows the photographer's framed copy when the app framed it, and the Bitcoin date
     /// when the record is synced and stamped.
     fn start_pack(&mut self, copy: PathBuf, record_id: String) {
@@ -1292,7 +1292,7 @@ impl App {
         ui.add_space(10.0);
         ui.horizontal(|ui| {
             // one photo at a time from the picker: choosing many there could hang the app on macOS
-            // (#21). Many photos: a folder, or drag them onto the window.
+            //. Many photos: a folder, or drag them onto the window.
             if ui.button("Add a photo…").on_hover_text("For many photos, use Add a folder… or drag them onto the window").clicked() {
                 if let Some(f) = photo_filter(rfd::FileDialog::new()).pick_file() {
                     self.add_files(vec![f]);
@@ -1964,7 +1964,7 @@ impl App {
         }
     }
 
-    /// The public registry (#8, preview): send the signed records there and keep the receipts.
+    /// The public registry (preview): send the signed records there and keep the receipts.
     fn public_registry_section(&mut self, ui: &mut egui::Ui) {
         ui.separator();
         ui.label(RichText::new("Public registry (preview)").strong());
@@ -2032,7 +2032,7 @@ impl App {
         }
     }
 
-    /// The password store (#9, #33): move the key there under a name, say where it is, check it.
+    /// The password store: move the key there under a name, say where it is, check it.
     fn store_controls(&mut self, ui: &mut egui::Ui) {
         let Some(store) = rakkan::record::os_store() else { return };
         let Ok(k) = &self.key else { return };
@@ -2081,7 +2081,7 @@ impl App {
         });
     }
 
-    /// Recovery words and backups (#9), on the Key & data tab once there is a key.
+    /// Recovery words and backups, on the Key & data tab once there is a key.
     fn recovery_section(&mut self, ui: &mut egui::Ui) {
         ui.separator();
         ui.label(RichText::new("Recovery words and backups").strong());
@@ -2228,7 +2228,7 @@ impl App {
         });
     }
 
-    /// Restoring on a new computer from the recovery words (#9), when there is no key yet.
+    /// Restoring on a new computer from the recovery words, when there is no key yet.
     fn restore_section(&mut self, ui: &mut egui::Ui) {
         ui.separator();
         ui.label(RichText::new("New computer? Restore from your recovery words").strong());
@@ -2291,7 +2291,7 @@ impl App {
         });
     }
 
-    /// Make a new key, hand every photo framed with the current one to it (#30), and keep the old
+    /// Make a new key, hand every photo framed with the current one to it, and keep the old
     /// key beside it. Returns where the old key was kept.
     fn move_to_new_key(&mut self) -> Result<PathBuf, String> {
         let old = KeyFile::load(&self.key_path())?;
