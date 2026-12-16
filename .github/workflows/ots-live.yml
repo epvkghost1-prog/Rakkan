@@ -1,12 +1,9 @@
 name: OpenTimestamps live test
 
-# Runs Rakkan's OpenTimestamps code against the real calendars and the Bitcoin chain (#32): the
+# Runs Rakkan's OpenTimestamps code against the real calendars and the Bitcoin chain: the
 # machine Rakkan is built on can't reach them. Started by hand from the Actions tab.
 on:
   workflow_dispatch:
-  # and on work branches for #32, so it can run before it's on main
-  push:
-    branches: ["issue-32-*"]
 
 permissions:
   contents: read

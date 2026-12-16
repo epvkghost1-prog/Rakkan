@@ -1,4 +1,4 @@
-//! #4: verified frames from raw files. Synthetic raw files (written as DNGs) stand in for camera
+//! Verified frames from raw files. Synthetic raw files (written as DNGs) stand in for camera
 //! originals: a sensor-like one passes the camera-raw checks; a JPEG wrapped as a raw, and an
 //! already-developed (linear) DNG, fail them.
 #![cfg(feature = "raw")]
@@ -214,7 +214,7 @@ fn verified_frames_record_the_original_and_settle_disputes() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// A processed raw as a phone writes it (Apple ProRAW: #24): developed 16-bit RGB in a DNG, no
+/// A processed raw as a phone writes it (Apple ProRAW): developed 16-bit RGB in a DNG, no
 /// colour-filter data, with the phone's make and model.
 fn processed_dng(img: &RgbImage, camera: bool) -> Vec<u8> {
     let data: Vec<u16> = img.as_raw().iter().map(|&v| (BLACK + linear(v) * (WHITE - BLACK) * 0.9).round() as u16).collect();
@@ -255,7 +255,7 @@ fn processed_raws_frame_self_declared_and_never_as_verified_originals() {
     });
     assert_eq!(ops::frame(&merged, &d.join("merged.jpg"), &key, &reg, &opts(None)).unwrap().signed.record.trust(), Trust::SelfDeclared);
 
-    // with no camera recorded, there's no evidence of a photo: refused as before (#20)
+    // with no camera recorded, there's no evidence of a photo: refused as before
     let anon = write(&d, "anon.dng", &processed_dng(&scene(7), false));
     assert!(ops::frame(&anon, &d.join("anon.jpg"), &key, &reg, &opts(None)).unwrap_err().contains("camera-raw checks"));
     let _ = std::fs::remove_dir_all(&d);

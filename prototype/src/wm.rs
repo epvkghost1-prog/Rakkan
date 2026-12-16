@@ -26,12 +26,12 @@ static ID_BITS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
 pub const REL_BASE: f32 = 1600.0;
 
 /// Whether the pattern is sized to the photo (default: re-shared copies of big photos keep
-/// readable cells; tight crops hold fewer repeats, see issue #12). `WM_RELATIVE=0` turns it off.
+/// readable cells; tight crops hold fewer repeats). `WM_RELATIVE=0` turns it off.
 pub fn relative_pattern() -> bool {
     std::env::var("WM_RELATIVE").as_deref() != Ok("0")
 }
 
-/// How much bigger than native the pattern is for a photo with this long edge (#12): 1 up to
+/// How much bigger than native the pattern is for a photo with this long edge: 1 up to
 /// `REL_BASE`, then (long / REL_BASE) ^ `WM_REL_EXP`, at most `WM_REL_CAP`. The defaults keep
 /// the pattern fully sized to the photo.
 pub fn pattern_scale(long: usize) -> f32 {
@@ -288,7 +288,7 @@ pub fn luma(rgb: &[u8], w: usize, h: usize) -> Vec<f32> {
 /// Both passes walk the picture row by row. The vertical pass keeps one running sum per column
 /// and updates them a row at a time: the same additions in the same order as walking down each
 /// column (so the same results to the last bit), without jumping a whole row of memory per step,
-/// which made it several times slower on a large photo (#40).
+/// which made it several times slower on a large photo.
 fn box_blur(src: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     if w == 0 || h == 0 {
         return Vec::new();
@@ -326,14 +326,14 @@ fn box_blur(src: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     o
 }
 
-/// Default embedding strength (luma levels) since #19: with the mask below it leaves a third less
-/// change than 4.5 did with the old mask, and copies read about as often.
+/// Default embedding strength (luma levels): with the texture mask below it changes the picture
+/// little while copies still read reliably.
 pub const STRENGTH: f32 = 5.0;
 
 /// Embed `id` into an RGB image in place with base strength `strength` (luma levels). Returns
 /// the per-pixel mask mean (how strong it ended up on average).
 ///
-/// The pattern goes where it hides: texture at the scale of its own cells (#19). Spread is measured
+/// The pattern goes where it hides: texture at the scale of its own cells. Spread is measured
 /// twice and the smaller wins: on a copy blurred to the cell scale (radius `WM_BAND`, 2), so grain,
 /// sensor noise and fine ribbing on a wall don't count as cover, and on the pixels themselves in
 /// small windows, so a smooth patch between two edges (the slots of a grate, a window between
@@ -352,7 +352,7 @@ pub fn embed_at(rgb: &mut [u8], w: usize, h: usize, id: u64, strength: f32, offs
     embed_layers(rgb, w, h, id, strength, None, (offset.0 % T, offset.1 % T))
 }
 
-/// Embed the public mark carrying `id` plus a secret second mark from `seed` (#29). The secret
+/// Embed the public mark carrying `id` plus a secret second mark from `seed`. The secret
 /// pattern is different for every photo, never repeats across the picture, and can only be
 /// computed with the seed, which the registry keeps: nobody without it can subtract it, and
 /// averaging many framed photos reveals nothing. It shares the public mark's texture mask, at
@@ -366,9 +366,9 @@ pub fn secret_share() -> f32 {
     knob("WM_SECRET", SECRET_SHARE as f64) as f32
 }
 
-/// The secret mark's share of the strength (#29); the public mark keeps `PUBLIC_SHARE`, so the
+/// The secret mark's share of the strength; the public mark keeps `PUBLIC_SHARE`, so the
 /// total change to the picture stays as before: sqrt(PUBLIC² + SECRET²) ≈ 1. 0.87 / 0.5 cost the
-/// public mark 7 of 196 reads on the #19 set, mostly on its two hardest photos; 0.93 / 0.37
+/// public mark 7 of 196 reads on the 14-photo test set, mostly on its two hardest photos; 0.93 / 0.37
 /// keeps it close to a public mark alone, and the secret mark still has a wide margin.
 pub const SECRET_SHARE: f32 = 0.37;
 pub const PUBLIC_SHARE: f32 = 0.93;
@@ -405,7 +405,7 @@ fn embed_layers(rgb: &mut [u8], w: usize, h: usize, id: u64, strength: f32, secr
     let sq: Vec<f32> = src.iter().map(|v| v * v).collect();
     let m2 = box_blur(&sq, w, h, 3);
     // grain and sensor noise hide a faint pattern, just not a strong one: up to `WM_NOISECAP`
-    // (0.4 × strength, about 2 levels) on fine-grained surfaces, against 1.6 × before #19
+    // (0.4 × strength, about 2 levels) on fine-grained surfaces, where a stronger pattern would show
     let noise_cap = knob("WM_NOISECAP", 0.4) as f32;
     let both = band > 0 && (pixel_scale > 0.0 || noise_cap > 0.0);
     // the allowance is for random grain only: regular stripes (ribbed and corrugated walls, blinds,
@@ -431,7 +431,7 @@ fn embed_layers(rgb: &mut [u8], w: usize, h: usize, id: u64, strength: f32, secr
     // proportionally bigger cells, so a copy shrunk to social-media size keeps cells of a
     // readable size (the reader measures the scale anyway)
     let rel = pattern_scale(w.max(h));
-    // where the tile grid starts (`ox`, `oy`) is different for every photo (#29): the reader finds
+    // where the tile grid starts (`ox`, `oy`) is different for every photo: the reader finds
     // it anyway (crops move it too), but photos lined up by their corners no longer share a
     // pattern to average out
     let mut mask_sum = 0.0;
@@ -505,7 +505,7 @@ fn tile_offset() -> (usize, usize) {
     (((r as usize) % CPS) * CHIP, (((r >> 32) as usize) % CPS) * CHIP)
 }
 
-/// How strongly `rgb` carries the secret mark from `seed` (#29): a z-score, about 0 ± 1 when the
+/// How strongly `rgb` carries the secret mark from `seed`: a z-score, about 0 ± 1 when the
 /// mark isn't there (a little more after the alignment search); `SECRET_FOUND` or more is a find.
 /// `rgb` must already be roughly lined up with the registered photo (`reg_w` × `reg_h`) at any
 /// scale, e.g. straightened with the fingerprint's map; `covered` marks the pixels the copy
@@ -517,7 +517,7 @@ pub fn secret_z(rgb: &[u8], w: usize, h: usize, covered: Option<&[bool]>, reg_w:
 }
 
 /// [`secret_z`] with a wider alignment search, `reach` cells each way (for copies lined up only
-/// roughly, e.g. by the layout fingerprint: #29). Wider searches score chance a little higher.
+/// roughly, e.g. by the layout fingerprint). Wider searches score chance a little higher.
 #[allow(clippy::too_many_arguments)]
 pub fn secret_z_reach(rgb: &[u8], w: usize, h: usize, covered: Option<&[bool]>, reg_w: usize, reg_h: usize, seed: u64, reach: f32) -> f32 {
     if w < 8 || h < 8 || reg_w == 0 {
@@ -870,7 +870,7 @@ pub struct Detection {
     /// Coded bits the error-correcting code put right.
     pub corrected: u32,
     /// The tile grid's offset in the copy (tile pixels, at the scale found), as `embed_at` takes
-    /// it: for a copy that isn't cropped, the offset the photo was framed with (#29).
+    /// it: for a copy that isn't cropped, the offset the photo was framed with.
     pub tile_at: (usize, usize),
 }
 
@@ -899,7 +899,7 @@ pub fn detect(rgb: &[u8], w: usize, h: usize) -> Detection {
 
 /// The second half of [`detect`]: overlapping windows of the picture, after the whole picture
 /// (`whole`, from [`detect_quick`]) didn't read. Separate so a caller can try something cheaper
-/// in between (Verify looks the copy up by its fingerprint first: #40).
+/// in between (Verify looks the copy up by its fingerprint first).
 pub fn detect_windows(rgb: &[u8], w: usize, h: usize, whole: Detection) -> Detection {
     let mut best = whole;
     // `WM_WIN2=1` adds a finer grid of smaller windows (for strongly slanted phone shots, where
@@ -931,7 +931,7 @@ pub fn detect_windows(rgb: &[u8], w: usize, h: usize, whole: Detection) -> Detec
 
 /// [`detect`] on the whole picture only, without the windowed search for strongly slanted
 /// phone shots: much faster on a photo that carries no watermark, where `detect` tries every
-/// window before giving up. For the check before framing (#22), where a phone shot of a framed
+/// window before giving up. For the check before framing, where a phone shot of a framed
 /// photo is rare and the fingerprint check backs it up.
 pub fn detect_quick(rgb: &[u8], w: usize, h: usize) -> Detection {
     detect_luma(&luma(rgb, w, h), w, h)
@@ -949,7 +949,7 @@ fn detect_luma(y: &[f32], w: usize, h: usize) -> Detection {
     // pattern, the scale it was framed at if this copy is still the framed size (weakly marked
     // photos, e.g. dark and noisy ones, may not show their period clearly)
     let mut cands: Vec<(f64, f64)> = vec![(1.0, 0.0)];
-    // the scale rule now, and the fully photo-sized rule photos were framed with before (#12)
+    // the scale rule now, and the fully photo-sized rule photos were framed with before
     for own in [pattern_scale(w.max(h)) as f64, w.max(h) as f64 / REL_BASE as f64] {
         if relative_pattern() && own > 1.0 && own <= scale_max() && !cands.iter().any(|c| (c.0 - own).abs() < 1e-6) {
             cands.push((own, 0.0));
@@ -1050,7 +1050,7 @@ fn detect_luma(y: &[f32], w: usize, h: usize) -> Detection {
         }
         tried.extend(first);
     } else {
-        // every candidate alignment is independent: try them on all cores (#22). Contiguous chunks
+        // every candidate alignment is independent: try them on all cores. Contiguous chunks
         // keep the order, so the result doesn't depend on the number of threads.
         let jobs: Vec<(f64, f64)> = cands.iter().flat_map(|&(s, ang)| [0.0f64, -0.004, 0.004].map(|fine| (s * (1.0 + fine), ang))).collect();
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8).min(jobs.len().max(1));
@@ -1095,7 +1095,7 @@ struct Align {
 mod tests {
     use super::*;
 
-    /// Every photo's tile starts somewhere else (#29), and the reader reports where.
+    /// Every photo's tile starts somewhere else, and the reader reports where.
     #[test]
     fn tile_offsets_differ_and_are_found() {
         set_id_bits(64);
@@ -1168,7 +1168,7 @@ mod tests {
         assert_eq!(detect(&base, w, h).id, None);
     }
 
-    /// #19: grain and fine ribbing are not cover for a strong pattern. On a grainy, ribbed grey
+    /// Grain and fine ribbing are not cover for a strong pattern. On a grainy, ribbed grey
     /// wall the mark stays faint (it was ~7 levels RMS before), and it still reads.
     #[test]
     fn grainy_and_ribbed_walls_get_a_faint_mark() {

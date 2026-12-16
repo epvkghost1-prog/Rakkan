@@ -1,4 +1,4 @@
-//! #40: incremental backups. A backup is a small manifest plus packs of the registry's big
+//! Incremental backups. A backup is a small manifest plus packs of the registry's big
 //! files; a pack is written once, so a backup only writes what is new.
 
 use rakkan::ops;

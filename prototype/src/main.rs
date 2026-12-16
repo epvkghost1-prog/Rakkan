@@ -48,7 +48,7 @@ fn main() {
         }
         let id: u64 = if wm::id_bits() == 64 { 0x0123_4567_89AB_CDEF ^ (fi as u64 * 0x9E37_79B9) } else { 0x00C0_FFEE ^ (fi as u64 * 7919) };
         let mut marked = orig.clone();
-        // WM_WITH_SECRET=1: both marks, as Rakkan embeds them since #29
+        // WM_WITH_SECRET=1: both marks, as Rakkan embeds them
         let mask = if std::env::var_os("WM_WITH_SECRET").is_some() {
             wm::embed_with_secret(&mut marked, w, h, id, strength, 0x5ec2_e7ee_d000_0000 ^ fi as u64)
         } else {

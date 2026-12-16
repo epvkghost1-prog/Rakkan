@@ -107,7 +107,7 @@ fn export(mut args: Vec<String>) -> Result<(), String> {
         return Err("usage: rakkan export IN OUT --terms no|ask|yes".into());
     };
     if Path::new(input).is_dir() {
-        // a whole folder, several photos at once (#14, #22)
+        // a whole folder, several photos at once
         let photos = ops::photos_in(Path::new(input))?;
         if photos.is_empty() {
             return Err(format!("{input} holds no photos Rakkan can read"));
@@ -149,7 +149,7 @@ fn export(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// Show or update the photographer's signed profile (#28, #30).
+/// Show or update the photographer's signed profile.
 fn profile(mut args: Vec<String>) -> Result<(), String> {
     let key = KeyFile::load(Path::new(&flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into())))?;
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
@@ -195,7 +195,7 @@ fn profile(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// Change a framed photo's record by a signed amendment (#30).
+/// Change a framed photo's record by a signed amendment.
 fn amend(mut args: Vec<String>) -> Result<(), String> {
     let key = KeyFile::load(Path::new(&flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into())))?;
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
@@ -229,7 +229,7 @@ fn amend(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// Hand everything framed with this key to a new key (#30).
+/// Hand everything framed with this key to a new key.
 fn new_key(mut args: Vec<String>) -> Result<(), String> {
     let old = KeyFile::load(Path::new(&flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into())))?;
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
@@ -248,7 +248,7 @@ fn new_key(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// Make the recovery words (#9).
+/// Make the recovery words.
 fn recovery_words(mut args: Vec<String>) -> Result<(), String> {
     let key_path = PathBuf::from(flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into()));
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
@@ -305,7 +305,7 @@ fn revoke(mut args: Vec<String>) -> Result<(), String> {
 fn verify(mut args: Vec<String>) -> Result<(), String> {
     let key_path = PathBuf::from(flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into()));
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
-    // your own photos' secret marks (#9) need your secret-mark key
+    // your own photos' secret marks need your secret-mark key
     reg.set_mark_key(KeyFile::load(&key_path).ok().and_then(|k| k.mark_key()));
     for f in args.iter().skip(1) {
         println!("{}", ops::verify(Path::new(f), &reg)?.text());
@@ -313,7 +313,7 @@ fn verify(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// #42: a PDF proving a copy is the photographer's, for a takedown request or a dispute.
+/// A PDF proving a copy is the photographer's, for a takedown request or a dispute.
 fn evidence_pack(mut args: Vec<String>) -> Result<(), String> {
     let key_path = PathBuf::from(flag(&mut args, "--key").unwrap_or(DEFAULT_KEY.into()));
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
@@ -337,7 +337,7 @@ fn evidence_pack(mut args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// A record's Bitcoin date, checked online (#32).
+/// A record's Bitcoin date, checked online.
 #[cfg(feature = "sync")]
 fn bitcoin_date(reg: &Registry, s: &rakkan::record::SignedRecord) -> Result<Option<(u64, u64)>, String> {
     rakkan::sync::dated(reg, &rakkan::ledger::Item::Record(s.clone()))
@@ -348,7 +348,7 @@ fn bitcoin_date(_reg: &Registry, _s: &rakkan::record::SignedRecord) -> Result<Op
     Err("this build of Rakkan can't reach a registry".into())
 }
 
-/// #20: would Rakkan frame these files? Prints the evidence it finds, or why it would refuse.
+/// Would Rakkan frame these files? Prints the evidence it finds, or why it would refuse.
 fn evidence(args: Vec<String>) -> Result<(), String> {
     if args.len() < 2 {
         return Err("usage: rakkan evidence FILE...".into());
@@ -462,7 +462,7 @@ fn fp_test(dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// False-match scan over a large folder of photos (#6); see [`ops::scan`].
+/// False-match scan over a large folder of photos; see [`ops::scan`].
 fn fp_scan(dir: &Path) -> Result<(), String> {
     let last = std::sync::Mutex::new(String::new());
     let progress = |_: f32, msg: &str| {
@@ -479,7 +479,7 @@ fn fp_scan(dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Describe and check raw files as a verified frame would (#4).
+/// Describe and check raw files as a verified frame would.
 fn raw_check(args: Vec<String>) -> Result<(), String> {
     #[cfg(feature = "raw")]
     {
@@ -511,7 +511,7 @@ fn raw_check(args: Vec<String>) -> Result<(), String> {
     }
 }
 
-/// Send every signed item to a public registry and keep the receipts (#8).
+/// Send every signed item to a public registry and keep the receipts.
 fn sync(mut args: Vec<String>) -> Result<(), String> {
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
     let url = args.get(1).ok_or("usage: rakkan sync URL [--registry DIR]")?;
@@ -532,7 +532,7 @@ fn sync(mut args: Vec<String>) -> Result<(), String> {
     }
 }
 
-/// Check a photo's kept ledger receipt, with no network (#8, #15).
+/// Check a photo's kept ledger receipt, with no network.
 fn receipt(mut args: Vec<String>) -> Result<(), String> {
     let reg = Registry::open(Path::new(&flag(&mut args, "--registry").unwrap_or(DEFAULT_REGISTRY.into())))?;
     let id = args.get(1).ok_or("usage: rakkan receipt RECORD_ID [--registry DIR]")?;

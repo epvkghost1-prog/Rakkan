@@ -1,4 +1,4 @@
-//! The layout fingerprint (#29): a second, independent way to find a photo's record.
+//! The layout fingerprint: a second, independent way to find a photo's record.
 //!
 //! The main fingerprint (`fp`) is built from hundreds of small feature points. It survives crops,
 //! turns and phone shots, but not what destroys fine detail: heavy blur, a tiny copy, heavy
@@ -54,8 +54,8 @@ pub struct LayoutMatch {
     pub in_copy: (f32, f32, f32, f32),
 }
 
-/// Bits apart at or below which a layout match is a candidate (measured on the owner's batch
-/// 1: see DESIGN.md → The layout fingerprint).
+/// Bits apart at or below which a layout match is a candidate (measured on 349 real photos: see
+/// DESIGN.md → The layout fingerprint).
 pub const CANDIDATE: u32 = 9;
 
 fn cos_table() -> Vec<f32> {

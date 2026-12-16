@@ -1,4 +1,4 @@
-//! #20: evidence that a photo is a photo. Rakkan only frames a picture that shows evidence of
+//! Evidence that a photo is a photo. Rakkan only frames a picture that shows evidence of
 //! coming from a camera (or a film scanner): a raw file, or a processed file whose camera
 //! details hang together. It refuses files with no camera details, screenshots, and files
 //! marked as AI-generated. Metadata can be forged, so this stops the casual case ("generate an
@@ -20,7 +20,7 @@ pub struct Metadata {
     pub model: Option<String>,
     pub lens: Option<String>,
     /// Capture time as `YYYY-MM-DDTHH:MM:SS`, with `.ff` when the camera recorded fractions
-    /// of a second (bursts: #23).
+    /// of a second (bursts).
     pub captured_at: Option<String>,
     /// Last modification time (EXIF DateTime), same format.
     pub modified_at: Option<String>,
@@ -255,7 +255,7 @@ pub struct Capture {
     pub lens: Option<String>,
     pub captured_at: Option<String>,
     pub basis: Basis,
-    /// The framed file's name (no folder): its file number tells burst shots apart (#23).
+    /// The framed file's name (no folder): its file number tells burst shots apart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_file: Option<String>,
 }

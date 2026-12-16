@@ -34,7 +34,7 @@ pub fn is_readable(p: &Path) -> bool {
     is_heic(p) && (plain || heif_ok)
 }
 
-/// What a file really holds, judged by its first bytes: names can lie (#24). Photos exported or
+/// What a file really holds, judged by its first bytes: names can lie. Photos exported or
 /// synced by some apps keep a raw file's name (`IMG_0042.DNG`) while holding a JPEG.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Content {
@@ -272,7 +272,7 @@ pub fn best_match(copy: &RgbImage, of: &fp::Fingerprint) -> (fp::Match, bool) {
 
 /// Agreeing points above which a fingerprint match is taken as it is; below it, the mirror image
 /// is tried too and the better match kept (a mirrored copy can match weakly unmirrored, with a
-/// wrong map: #29).
+/// wrong map).
 const STRONG_MATCH: usize = 60;
 
 /// A confirmed registry match: the fingerprint match, whether the copy was mirrored, the picture
@@ -321,13 +321,13 @@ fn search_threads(entries: usize) -> usize {
 }
 
 /// Every confirmed registry match for a copy, most agreeing points first (a burst of shots can
-/// match several registered photos: #23).
+/// match several registered photos).
 pub fn registered_matches(img: &RgbImage, reg: &Registry) -> Vec<Registered> {
     let indexed = reg.indexed();
     if indexed.is_empty() {
         return Vec::new();
     }
-    // the copy's fingerprint (and its mirror image's, if needed) once, not once per entry (#22)
+    // the copy's fingerprint (and its mirror image's, if needed) once, not once per entry
     let q = fp::fingerprint(img);
     let mirror = std::sync::OnceLock::new();
     let qm = || mirror.get_or_init(|| fp::fingerprint(&attacks::mirror(img)));
@@ -352,7 +352,7 @@ pub fn registered_matches(img: &RgbImage, reg: &Registry) -> Vec<Registered> {
         let agreement = thumb.and_then(|t| fp::picture_agreement(copy, cc, &m, &t, (rf.width, rf.height)));
         fp::confirmed(&m, agreement).then_some(Registered { m, mirrored, agreement, entry: e.clone() })
     };
-    // every entry is compared on its own, so a big registry is searched on several cores (#40):
+    // every entry is compared on its own, so a big registry is searched on several cores:
     // contiguous chunks, joined in order, give the same list whatever the number of threads
     let threads = search_threads(indexed.len());
     let mut out: Vec<Registered> = if threads <= 1 {
@@ -369,7 +369,7 @@ pub fn registered_matches(img: &RgbImage, reg: &Registry) -> Vec<Registered> {
     out
 }
 
-/// What tells one shot from another when two pictures look the same (#23): the capture time
+/// What tells one shot from another when two pictures look the same: the capture time
 /// (to a fraction of a second when the camera records it), the file's number, and the raw file.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shot {
@@ -403,7 +403,7 @@ fn file_number(name: &str) -> Option<(String, u64)> {
 
 /// Two shots taken close together: capture times at most ten minutes apart, or (without times)
 /// file numbers at most 20 apart. Used by the scan to call a match "another shot of the same
-/// scene" rather than a false match (#23).
+/// scene" rather than a false match.
 pub fn taken_close_together(a: &Shot, b: &Shot) -> bool {
     if let (Some(x), Some(y)) = (a.captured_at.as_deref().and_then(evidence::parse_time), b.captured_at.as_deref().and_then(evidence::parse_time)) {
         return (x - y).num_seconds().abs() <= 600;
@@ -493,7 +493,7 @@ pub fn straighten(copy: &RgbImage, m: &fp::Match, reg_w: u32, reg_h: u32, fp_wid
     Some((out, covered))
 }
 
-/// Check a copy for a registered photo's secret mark (#29), given the fingerprint match that
+/// Check a copy for a registered photo's secret mark, given the fingerprint match that
 /// found it (on the mirrored copy when `mirrored`). The z-score; 6 or more is a find.
 pub fn secret_score(copy: &RgbImage, m: &fp::Match, mirrored: bool, e: &Entry, seed: u64) -> Option<f32> {
     let flipped;
@@ -508,14 +508,14 @@ pub fn secret_score(copy: &RgbImage, m: &fp::Match, mirrored: bool, e: &Entry, s
 }
 
 /// Picture agreement (after the layout match's placement is fine-tuned) at or above which a
-/// layout match counts on its own (#29).
+/// layout match counts on its own.
 pub const LAYOUT_AGREE: f32 = 0.6;
 
 /// How far (in secret-mark cells) the secret-mark reader searches around a layout placement,
 /// which is rougher than a fingerprint match's.
 const LAYOUT_REACH: f32 = 4.0;
 
-/// A registered photo found by its layout fingerprint (#29): the copy so changed (redrawn, heavily
+/// A registered photo found by its layout fingerprint: the copy so changed (redrawn, heavily
 /// blurred, shrunk to a thumbnail) that the feature points no longer match, but the arrangement
 /// of light and dark still does.
 pub struct LayoutFound {
@@ -567,7 +567,7 @@ pub fn find_by_layout(img: &RgbImage, reg: &Registry) -> Option<LayoutFound> {
     best
 }
 
-/// A copy redrawn into the registered photo's frame from a layout-fingerprint placement (#29):
+/// A copy redrawn into the registered photo's frame from a layout-fingerprint placement:
 /// `in_copy` (normalised) of the copy shows `in_reference` (normalised) of the registered photo
 /// (`reg_w` × `reg_h`, shrunk to at most `max_long`). And which pixels the copy covers.
 pub fn straighten_layout(copy: &RgbImage, in_copy: (f32, f32, f32, f32), in_reference: (f32, f32, f32, f32), mirrored: bool, reg_w: u32, reg_h: u32, max_long: u32) -> Option<(RgbImage, Vec<bool>)> {
@@ -609,10 +609,10 @@ pub fn straighten_layout(copy: &RgbImage, in_copy: (f32, f32, f32, f32), in_refe
     Some((out, covered))
 }
 
-/// A secret-mark z-score at or above this is a find (#29).
+/// A secret-mark z-score at or above this is a find.
 pub const SECRET_FOUND: f32 = 6.0;
 
-/// Refuse to frame a photo someone has already framed (#5): a validly signed record in its
+/// Refuse to frame a photo someone has already framed: a validly signed record in its
 /// metadata, a Frame watermark in its pixels, or a registered photo its fingerprint matches.
 /// The photographer's own earlier frame (same key) is allowed: `Ok(Some(note))`. An unsigned or
 /// altered record in the metadata is ignored, so a forged record can't block the real owner.
@@ -624,7 +624,7 @@ pub fn check_not_framed(bytes: &[u8], img: &RgbImage, reg: &Registry, key: &KeyF
 /// development: a camera original can't carry one, and the search is slow at full size).
 ///
 /// `shot` describes the photo being framed. A photo that only *looks* like a registered one (no
-/// record or watermark of its own) but is a different shot of a burst (#23) is the
+/// record or watermark of its own) but is a different shot of a burst is the
 /// photographer's own new photo; from another photographer it is still refused, because capture
 /// times can be edited, unless both frames come from different raw files.
 fn check_not_framed_with(bytes: &[u8], img: &RgbImage, reg: &Registry, key: &KeyFile, with_original: bool, look_for_watermark: bool, shot: &Shot) -> Result<Option<String>, String> {
@@ -656,7 +656,7 @@ fn check_not_framed_with(bytes: &[u8], img: &RgbImage, reg: &Registry, key: &Key
         note = Some("the file carried a Frame record whose signature doesn't check; it was ignored".to_string());
     }
     // read on a copy reduced to at most 2,600 px: the reader finds the pattern at any scale, and
-    // a full-size search of a large photo is slow (#22)
+    // a full-size search of a large photo is slow
     let d = if look_for_watermark {
         let long = img.width().max(img.height());
         if long > 2600 {
@@ -726,7 +726,7 @@ pub struct FrameOptions {
     /// The camera original (raw file) the input was exported from: makes a verified frame.
     /// Not needed when the input is itself a raw file.
     pub original: Option<PathBuf>,
-    /// Caption, place, licence and open fields for the photo (#28).
+    /// Caption, place, licence and open fields for the photo.
     pub details: crate::profile::Details,
 }
 
@@ -747,7 +747,7 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
         Some("png") => false,
         _ => return Err("the output must end in .jpg or .png".into()),
     };
-    // RAKKAN_PROFILE=1: time each stage on stderr (#22)
+    // RAKKAN_PROFILE=1: time each stage on stderr
     let prof = std::env::var_os("RAKKAN_PROFILE").is_some();
     let t0 = std::time::Instant::now();
     let lap = |what: &str| {
@@ -792,13 +792,13 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
     };
     let note = check_not_framed_with(&bytes, &img, reg, key, original.is_some(), !is_raw(input), &shot)?;
     lap("already-framed check");
-    // a JPEG wearing a raw file's name: framed as the picture it is, and said so (#24)
+    // a JPEG wearing a raw file's name: framed as the picture it is, and said so
     let self_declared = disguised_raw(input).map(|c| disguised_note(input, c) + ", so this is a self-declared frame").or_else(|| processed.as_ref().map(|p| p.note.clone()));
     let mut note = match (self_declared, note) {
         (Some(d), Some(n)) => Some(format!("{d}; {n}")),
         (d, n) => d.or(n),
     };
-    // #20: only a picture with evidence of being a photo is framed (after the already-framed
+    // Only a picture with evidence of being a photo is framed (after the already-framed
     // check, whose refusal says more about a copy of someone's framed photo)
     let capture = if let Some(o) = &original {
         // backed by the raw; the photo itself still mustn't be marked as AI-made or a screenshot
@@ -813,7 +813,7 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
             source_file: Some(name.clone()),
         }
     } else if let Some(p) = &processed {
-        // a processed raw (#24): the camera details come from the raw file; still refused if
+        // a processed raw: the camera details come from the raw file; still refused if
         // it's marked as AI-made
         evidence::check_markers(&name, &meta)?;
         p.capture.clone()
@@ -823,8 +823,8 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
     lap("evidence");
     let (w, h) = (img.width() as usize, img.height() as usize);
     let id = reg.new_id();
-    // the secret mark's seed (#29): from the recovery words' secret-mark key and the ID when the
-    // photographer made the words (#9), else random and kept in the registry
+    // the secret mark's seed: from the recovery words' secret-mark key and the ID when the
+    // photographer made the words, else random and kept in the registry
     let mark_key = key.mark_key();
     let seed = match &mark_key {
         Some(k) => crate::recovery::seed_for(k, &format!("{id:016x}")),
@@ -845,7 +845,7 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
     let encoded = buf.into_inner();
     let decoded = image::load_from_memory(&encoded).map_err(|e| e.to_string())?.to_rgb8();
     lap("encode and decode");
-    // the photographer's latest signed profile names them, if they made one (#30)
+    // the photographer's latest signed profile names them, if they made one
     let profile = reg.latest_profile(&key.public);
     let rec = Record {
         version: 1,
@@ -869,7 +869,7 @@ pub fn frame(input: &Path, output: &Path, key: &KeyFile, reg: &Registry, opts: &
     let signed = SignedRecord::sign(rec, &key.signing_key()?);
     // the camera details go into the framed copy too (never GPS), so it still carries its evidence
     let file = record::insert_exif(record::insert_xmp(encoded, &record::xmp_with(&signed, profile.as_ref()))?, &evidence::exif_tiff(&(&capture).into()))?;
-    // Content Credentials (#36) go in last: their hash covers every other byte of the file. If
+    // Content Credentials go in last: their hash covers every other byte of the file. If
     // they can't be made, the photo is still framed (watermark, fingerprint and record) and the
     // note says so.
     // the source's own Content Credentials (a signing camera, an editor's export) carry on as
@@ -913,7 +913,7 @@ struct FromRaw {
     processed: Option<Processed>,
 }
 
-/// A processed raw (#24): a camera's raw file that holds developed pixels instead of the
+/// A processed raw: a camera's raw file that holds developed pixels instead of the
 /// sensor's mosaic, as Apple ProRAW does (the phone merges several shots). It can't be a
 /// verified original, but it is the camera's own file: framed self-declared, labelled as a
 /// computational capture.
@@ -1058,16 +1058,16 @@ pub struct Verification {
     pub warnings: Vec<String>,
     /// When the file checked is a raw file: what it is, and how it relates to the frame found.
     pub raw: Option<RawEvidence>,
-    /// The photo's secret mark (#29): its score when the registry holds the photo's seed.
+    /// The photo's secret mark: its score when the registry holds the photo's seed.
     pub secret: Option<f32>,
-    /// Layout fingerprint (#29), when it found the photo: bits apart, mirrored, picture agreement.
+    /// Layout fingerprint, when it found the photo: bits apart, mirrored, picture agreement.
     pub layout: Option<(u32, bool, f32)>,
-    /// Content Credentials (C2PA) in the file, by Rakkan or anyone else (#36).
+    /// Content Credentials (C2PA) in the file, by Rakkan or anyone else.
     pub credentials: Option<crate::credentials::Credentials>,
     /// The record's receipt from the public ledger, when it was synced and the receipt checks
-    /// out: (leaf index, tree size, tree head time) (#8).
+    /// out: (leaf index, tree size, tree head time).
     pub ledger: Option<(u64, u64, String)>,
-    /// The record as it stands now, with amendments and the latest profile (#30).
+    /// The record as it stands now, with amendments and the latest profile.
     pub current: Option<crate::profile::Current>,
 }
 
@@ -1188,7 +1188,7 @@ impl Verification {
     }
 }
 
-/// What changed since framing (#30): amended terms and details, the latest profile, a new key.
+/// What changed since framing: amended terms and details, the latest profile, a new key.
 pub fn current_text(r: &Record, c: &crate::profile::Current) -> String {
     let mut s = String::new();
     if !c.changed(r) {
@@ -1259,7 +1259,7 @@ pub fn certificate(sr: &SignedRecord, how: &str) -> String {
     s + "  └─\n"
 }
 
-/// The record's checked receipt from the public ledger, if it was synced (#8).
+/// The record's checked receipt from the public ledger, if it was synced.
 pub fn ledger_receipt(reg: &Registry, e: &Entry) -> Option<(u64, u64, String)> {
     let item = crate::ledger::Item::Record(e.signed.clone());
     let r = reg.receipt_for(&item)?;
@@ -1293,7 +1293,7 @@ pub fn verify(path: &Path, reg: &Registry) -> Result<Verification, String> {
     lap("read and decoded");
     // the whole picture first; when that doesn't read, the fingerprint lookup comes before the
     // slow search of the picture's windows, which is then only for copies of photos this
-    // registry doesn't hold (#40)
+    // registry doesn't hold
     let (iw, ih) = (img.width() as usize, img.height() as usize);
     let mut d = wm::detect_quick(img.as_raw(), iw, ih);
     lap("watermark, whole picture");
@@ -1365,7 +1365,7 @@ pub fn verify(path: &Path, reg: &Registry) -> Result<Verification, String> {
         };
         found = Some((r.entry, how, Some((r.m, r.mirrored))));
     } else if let Some(l) = find_by_layout(&img, reg) {
-        // redrawn, blurred or shrunk past the feature points: the layout fingerprint (#29)
+        // redrawn, blurred or shrunk past the feature points: the layout fingerprint
         v.layout = Some((l.m.distance, l.m.mirrored, l.agreement));
         v.secret = l.secret;
         let how = if l.agreement >= LAYOUT_AGREE { "layout fingerprint, confirmed by picture agreement" } else { "layout fingerprint" };
@@ -1379,7 +1379,7 @@ pub fn verify(path: &Path, reg: &Registry) -> Result<Verification, String> {
         if let Some((m, mirrored)) = fm {
             v.secret = reg.seed_of(&e).and_then(|seed| secret_score(&img, &m, mirrored, &e, seed));
         }
-        // framed with a key after it was revoked or handed over (#9, #30)
+        // framed with a key after it was revoked or handed over
         if let Some(t) = reg.revoked_at(&e.signed.record.public_key) {
             let when = |s: &str| chrono::DateTime::parse_from_rfc3339(s).ok();
             if matches!((when(&e.signed.record.framed_at), when(&t)), (Some(f), Some(t)) if f > t) {
@@ -1535,7 +1535,7 @@ pub struct KindResult {
     pub agreement: Option<(f32, f32, f32)>,
 }
 
-/// Two files the scan found to show the same picture or scene (#23).
+/// Two files the scan found to show the same picture or scene.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SamePicture {
     pub a: String,
@@ -1596,7 +1596,7 @@ pub struct ScanReport {
     pub kinds: Vec<KindResult>,
     /// The closest unrelated pairs: (copy, its kind, other photo, points, areas, picture agreement).
     pub closest: Vec<(String, String, String, usize, usize, Option<f32>)>,
-    /// Pairs of files that show the same picture or scene (#23), not false matches. Their
+    /// Pairs of files that show the same picture or scene, not false matches. Their
     /// matches are left out of the counts above.
     pub same_picture: Vec<SamePicture>,
     /// The pairs behind `false_confirmed`: (photo, photo, confirmed comparisons, best picture
@@ -1649,7 +1649,7 @@ type Hit = (usize, usize, usize, usize, usize, Option<f32>, bool, bool);
 /// A same-picture pair's kind, picture agreement and how the shots differ.
 type Classified = (SameKind, Option<f32>, Option<String>);
 
-/// Picture agreement at which two files count as the same picture in the scan (#23): duplicates,
+/// Picture agreement at which two files count as the same picture in the scan: duplicates,
 /// re-edits and bursts measured 0.93–1.00; confirmed matches between different photos must
 /// clear `fp::AGREE_MIN` (0.5).
 pub const SAME_PICTURE: f32 = 0.85;
@@ -1684,7 +1684,7 @@ pub struct BatchItem {
     pub output: PathBuf,
 }
 
-/// Frame a batch on several threads at once (#22): `threads` workers (the app uses
+/// Frame a batch on several threads at once: `threads` workers (the app uses
 /// `scan_threads()`, at most half the computer's cores: full-size raws need memory). Results come back in the batch's order.
 /// `progress(done, total, name)` is called as photos finish; setting `cancel` stops before the
 /// next photo. Photos of one batch are independent apart from the registry, which is shared.
@@ -1750,7 +1750,7 @@ pub fn batch_outputs(inputs: &[PathBuf], dir: &Path, png: bool) -> Vec<PathBuf> 
         .collect()
 }
 
-/// A batch's own folder inside `base` (#22): "2026-11-02 Street", or just the date; " (2)" and
+/// A batch's own folder inside `base`: "2026-11-02 Street", or just the date; " (2)" and
 /// on when that exists already.
 pub fn batch_folder(base: &Path, name: &str) -> PathBuf {
     let clean: String = name.chars().filter(|c| !"/\\:*?\"<>|".contains(*c) && !c.is_control()).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
@@ -1776,7 +1776,7 @@ pub fn scan_threads() -> usize {
     }
 }
 
-/// False-match scan (#6): each photo in `dir` and 4 altered copies of it against every other
+/// False-match scan: each photo in `dir` and 4 altered copies of it against every other
 /// photo's registered fingerprint. `progress(fraction, message)` is called as it goes; setting
 /// `cancel` stops it.
 pub fn scan(dir: &Path, progress: &(dyn Fn(f32, &str) + Sync), cancel: &AtomicBool) -> Result<ScanReport, String> {
@@ -1901,7 +1901,7 @@ pub fn scan(dir: &Path, progress: &(dyn Fn(f32, &str) + Sync), cancel: &AtomicBo
     let mut report = ScanReport { photos: per.len(), skipped, seconds: t0.elapsed().as_secs_f64(), ..Default::default() };
     let mut bins = [(0usize, 0usize); 5];
     let close: Vec<_> = rows.iter().flat_map(|r| r.close.iter().copied()).collect();
-    // the same picture in two files (#23): the photo itself, unaltered, confirmed against the
+    // the same picture in two files: the photo itself, unaltered, confirmed against the
     // other with near-complete picture agreement
     let mut same: std::collections::BTreeMap<(usize, usize), Option<f32>> = std::collections::BTreeMap::new();
     for c in close.iter().filter(|c| c.1 == 0 && c.7 && c.5.is_some_and(|a| a >= SAME_PICTURE)) {

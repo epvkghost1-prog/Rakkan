@@ -1,4 +1,4 @@
-//! #42: the evidence pack for a copy of a framed photo.
+//! The evidence pack for a copy of a framed photo.
 
 use image::{Rgb, RgbImage};
 use rakkan::ops::{self, FrameOptions};

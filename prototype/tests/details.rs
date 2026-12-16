@@ -1,4 +1,4 @@
-//! #28, #29, #30: extra fields, the secret mark, and details that change after framing.
+//! Extra fields, the secret mark, and details that change after framing.
 
 use image::{Rgb, RgbImage};
 use rakkan::evidence::{save_with_camera, test_camera};
@@ -172,7 +172,7 @@ fn a_new_key_takes_over_and_the_old_one_stops() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// #29: each framed photo carries a secret mark only the registry can check. Removing the
+/// Each framed photo carries a secret mark only the registry can check. Removing the
 /// public mark (anyone can: its key is public) leaves the secret one, found via the fingerprint.
 #[test]
 fn the_secret_mark_survives_removal_of_the_public_one() {

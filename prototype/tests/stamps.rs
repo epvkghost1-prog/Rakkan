@@ -1,4 +1,4 @@
-//! OpenTimestamps for the ledger (#32), offline: a fake calendar stands in for the public ones.
+//! OpenTimestamps for the ledger, offline: a fake calendar stands in for the public ones.
 #![cfg(feature = "registry")]
 
 use rakkan::ledger::{Item, check_dated};

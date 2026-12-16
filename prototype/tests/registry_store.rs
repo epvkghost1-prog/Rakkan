@@ -1,4 +1,4 @@
-//! The local registry's storage (#40): counting without reading, replacing an entry in place,
+//! The local registry's storage: counting without reading, replacing an entry in place,
 //! holding readers' snapshots steady, and noticing damaged entries.
 
 use rakkan::ops::{self, FrameOptions};

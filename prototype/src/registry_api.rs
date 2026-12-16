@@ -1,4 +1,4 @@
-//! The public registry service (#8), built to the #15 decision: the ledger (an append-only
+//! The public registry service: the ledger (an append-only
 //! Merkle log of hashes, `ledger.rs`) is the forever proof, and the index behind it (a
 //! [`Registry`], the same format as the photographer's local one) is the public reference.
 //!
@@ -14,13 +14,13 @@
 //! | GET | `/v1/terms/{id}` | the photo's AI-training terms (for crawlers) |
 //! | POST | `/v1/terms` | the same for up to 1,000 IDs: `{"ids": [...]}` |
 //! | POST | `/v1/search` | find a record from a copy's fingerprint (and small grey copy) |
-//! | POST | `/v1/check` | the same from a grey copy alone, at most 1,024 px long (the check page, #43) |
-//! | GET | `/check` | the check-a-photo page: drop in a photo, see who owns it (#43) |
+//! | POST | `/v1/check` | the same from a grey copy alone, at most 1,024 px long (the check page) |
+//! | GET | `/check` | the check-a-photo page: drop in a photo, see who owns it |
 //! | GET | `/r/{id}` | the certificate page (HTML) |
 //!
 //! What it never holds: photos (only a 160 px grey thumbnail, for the picture check), and
-//! secret-mark seeds (they stay with the photographer, #15). Verifying is free; the subscription
-//! (#15) would gate uploads, which this prototype doesn't do yet.
+//! secret-mark seeds (they stay with the photographer). Verifying is free; the subscription
+//! would gate uploads, which this prototype doesn't do yet.
 
 use crate::fp;
 use crate::ledger::{Item, Log, Receipt, TreeHead};
@@ -38,7 +38,7 @@ pub const CHECK_LONG: u32 = fp::CANON as u32;
 /// Shortest long side it takes: less holds too little detail to match fairly.
 pub const CHECK_SHORTEST: u32 = 64;
 
-/// The check-a-photo page (#43). It makes the grey copy in the browser: the photo itself
+/// The check-a-photo page. It makes the grey copy in the browser: the photo itself
 /// never leaves the device.
 const CHECK_PAGE: &str = include_str!("check_page.html");
 
@@ -93,7 +93,7 @@ pub struct SearchHit {
     pub ai_training: String,
 }
 
-/// The AI-training terms in the words of the CAWG training-and-data-mining assertion (#36).
+/// The AI-training terms in the words of the CAWG training-and-data-mining assertion.
 pub fn terms_word(t: AiTraining) -> &'static str {
     match t {
         AiTraining::NotAllowed => "notAllowed",
@@ -350,7 +350,7 @@ impl Service {
         hits
     }
 
-    /// The check page's search (#43): find the photos a grey copy shows, from the copy alone.
+    /// The check page's search: find the photos a grey copy shows, from the copy alone.
     /// The copy is fingerprinted here and dropped; nothing of it is kept. Each hit carries what
     /// the page shows: the photographer and title as they stand now, the terms in words, when
     /// it was framed, its trust level and its certificate page.

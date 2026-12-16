@@ -1,4 +1,4 @@
-//! `rakkan-registry`: the public registry service (#8) over HTTP: the ledger, the index, terms
+//! `rakkan-registry`: the public registry service over HTTP: the ledger, the index, terms
 //! for crawlers, search and certificate pages. See `registry_api` for the API.
 //!
 //! ```text
@@ -6,12 +6,12 @@
 //! rakkan-registry stamp [--dir DIR]                      stamp now and upgrade pending stamps
 //! ```
 //!
-//! The ledger's root is stamped with OpenTimestamps (#32) at most once a day (RAKKAN_STAMP_HOURS
+//! The ledger's root is stamped with OpenTimestamps at most once a day (RAKKAN_STAMP_HOURS
 //! changes that), when it has grown; pending stamps are upgraded every hour until Bitcoin
 //! confirms them. RAKKAN_STAMP=off turns stamping off (tests, local trials).
 //!
 //! A prototype: one process, files on disk, plain HTTP (put it behind a TLS proxy), a simple
-//! per-address rate limit. Uploads aren't tied to a subscription yet (#15).
+//! per-address rate limit. Uploads aren't tied to a subscription yet.
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 

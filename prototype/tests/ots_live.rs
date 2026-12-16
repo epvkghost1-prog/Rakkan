@@ -1,4 +1,4 @@
-//! OpenTimestamps against the real network (#32). Ignored by default: the build machine can't
+//! OpenTimestamps against the real network. Ignored by default: the build machine can't
 //! reach the calendars. The `ots-live` GitHub workflow runs them:
 //! `cargo test --release --test ots_live -- --ignored`, with `OTS_EXAMPLES` pointing at the
 //! reference client's `examples/` files (hello-world.txt and its .ots, fetched at run time).

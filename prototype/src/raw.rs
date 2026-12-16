@@ -1,10 +1,10 @@
-//! Raw camera files (#4): read them with LightCraft's pure-Rust decoder, describe the original
+//! Raw camera files: read them with LightCraft's pure-Rust decoder, describe the original
 //! for the signed record, check that a file really is a camera raw, and render it.
 //!
 //! The checks are basic. They catch a JPEG wrapped as a raw (DNG converters can do that): such a
 //! file has no colour-filter data, or only the few hundred levels an 8-bit JPEG had, or none of
 //! the shot noise a sensor records. A determined forger can still synthesise all of that, which
-//! is why camera-signed photos rank above verified originals (DESIGN.md → Trust levels).
+//! is why camera-signed photos rank above verified originals (DESIGN.md → Trust levels and camera originals).
 
 use crate::ops::RawCheck as Check;
 use crate::record::Original;

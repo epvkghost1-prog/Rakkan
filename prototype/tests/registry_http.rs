@@ -1,4 +1,4 @@
-//! The registry over real HTTP (#8): the `rakkan-registry` server and Rakkan's sync client.
+//! The registry over real HTTP: the `rakkan-registry` server and Rakkan's sync client.
 #![cfg(all(feature = "registry", feature = "sync"))]
 
 use rakkan::ops::{self, FrameOptions};
