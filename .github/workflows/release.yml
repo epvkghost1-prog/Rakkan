@@ -15,6 +15,10 @@ on:
         description: "Publish a release (otherwise only test and build, e.g. to check the macOS and Windows builds)"
         type: boolean
         default: false
+      partial:
+        description: "Publish even if some builds fail (e.g. no Mac machine was free); add the rest to the release later"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -122,7 +126,8 @@ jobs:
 
   release:
     needs: [draft, build]
-    if: github.event_name == 'push' || inputs.publish
+    # normally only when every build succeeded; with "partial", whatever built
+    if: always() && needs.draft.result == 'success' && (github.event_name == 'push' || inputs.publish) && (needs.build.result == 'success' || inputs.partial)
     runs-on: ubuntu-22.04
     steps:
       - name: Publish the release
